@@ -6821,7 +6821,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='bo-tia'){const p=pets.find(x=>x.id===boPet);if(p){boletimDe(p,boMes).tia=e.target.value;salvar()}}});
 document.addEventListener('input',e=>{if(e.target.id==='bo-coment'){const p=pets.find(x=>x.id===boPet);if(p){boletimDe(p,boMes).comentario=e.target.value;clearTimeout(_tp);_tp=setTimeout(salvar,400)}}});
 document.addEventListener('change',e=>{const m=e.target.closest('#tf-mes');if(m){tfMes=m.value;renderTransporteFin()}const h=e.target.closest('#hc-mes');if(h){hcMes=h.value;renderHotelCal()}});
-$('#eu').onclick=()=>confirmar({titulo:`Sair da conta de ${usuario.nome}?`,texto:'O sistema volta pra tela de escolha de usuário. Os dados ficam salvos.',botao:'Sair',onOk:sair});$('#ge-mes').onchange=e=>{gesMes=e.target.value;renderGestao()};$('#cb-mes').onchange=e=>{cobMes=e.target.value;renderCobranca()};
+$('#eu').onclick=()=>confirmar({titulo:`Sair da conta de ${usuario.nome}?`,texto:'O sistema volta pra tela de escolha de usuário. Os dados ficam salvos.',botao:'Sair',onOk:sair});$('#ge-mes').onchange=e=>{gesMes=e.target.value;renderGestao()};$('#cb-mes').onchange=e=>{cobMes=e.target.value;renderCobranca()};$('#fi-mes').onchange=e=>{finMes=e.target.value;renderFinanceiro()};
 $('#btn-rota').onclick=()=>abrirRota(rotaDia);
 $('#tr-hoje-btn').onclick=()=>{rotaDia=HOJE;renderTransporte()};
 $('#ch-hoje-btn').onclick=()=>irParaDiaChamada(HOJE);
@@ -8033,7 +8033,7 @@ function abrirPerfil(id,ym){
       <div class="perfil-fin">
         ${pode('financeiro')?blocoPagamento(p):''}
         <div class="kv">
-          <div><span>Plano</span><b>${nomePlano(p)}${m.meta?` · ${m.vindas}/${m.meta} dias`:''}${m.combinado&&pode('financeiro')?` · ${brl(m.valorPlano)}/mês combinado`:''}</b></div>
+          <div><span>Plano</span><b>${nomePlano(p)}${(()=>{const rn=renovacao(p);return rn.meta?` · ${rn.vindas}/${rn.meta} dias`:''})()}${m.combinado&&pode('financeiro')?` · ${brl(m.valorPlano)}/mês combinado`:''}</b></div>
           ${m.extras?`<div><span>Dias extras</span><b>+${m.extras}</b></div>`:''}
           <div><span>🚐 Transporte</span><b>${m.transpVezes?`${m.transpVezes}x${pode('financeiro')?' (cobrado à parte)':''}${p.transporte?' ('+TRANSPORTE[p.transporte].nome+')':''}`:'não usou'}</b></div>
           ${m.hosp.length?`<div><span>🏡 Hotel no mês</span><b>${m.hosp.length} ${m.hosp.length===1?'hospedagem':'hospedagens'}${pode('financeiro')?' · '+brl(m.valorHotel):''}</b></div>`:''}
@@ -10098,7 +10098,9 @@ function financeiroResumo(ym){
   });
   const aReceber=r2(creche.filter(x=>!x.pago).reduce((a,x)=>a+x.m.total,0));
   const recebido=r2(creche.filter(x=>x.pago).reduce((a,x)=>a+x.m.total,0));
-  const atrasoL=creche.filter(x=>!x.pago&&x.m.total>0&&mesCobravel(ym)&&jaVenceu(x.p,ym));
+  /* cancelou a creche: sai da cobrança e da inadimplência (só fica se tiver hotel na fatura) */
+  const cobravel=x=>x.p.ativo!==false||x.m.hosp.length>0;
+  const atrasoL=creche.filter(x=>cobravel(x)&&!x.pago&&x.m.total>0&&mesCobravel(ym)&&jaVenceu(x.p,ym));
   const atraso=r2(atrasoL.reduce((a,x)=>a+x.m.total,0));
   const previsao=r2(creche.reduce((a,x)=>a+x.m.total,0));
   const hotelL=reservas.filter(r=>r.status!=='reservado'&&r.status!=='cancelado'&&(r.checkout||'').startsWith(ym)).map(r=>({r,c:contaHotel(r)}));
@@ -10127,7 +10129,7 @@ function financeiroResumo(ym){
     ps[k]+=x.soC-ext;ps['Dias extras']+=ext;
   });
   Object.keys(ps).forEach(k=>{ps[k]=r2(ps[k])});
-  return {creche,aReceber,recebido,atraso,atrasoL,previsao,hotel,hotelRecebido,hotelAberto,hotelL,hotelSolto,transporte,
+  return {creche,cobravel,aReceber,recebido,atraso,atrasoL,previsao,hotel,hotelRecebido,hotelAberto,hotelL,hotelSolto,transporte,
     porServico:ps,crecheTot,sinaisFatura,total:r2(crecheTot+hotel)};
 }
 /* Parte da fatura que e so creche: plano ou avulso, sem hotel (mesmo o
@@ -10171,7 +10173,7 @@ function renderCobranca(){
   const f=financeiroResumo(ym);
   const venceu=x=>mesCobravel(ym)&&jaVenceu(x.p,ym);
   const ehHoje=x=>mesCobravel(ym)&&venceHojeMesmo(x.p,ym);
-  const comValor=f.creche.filter(x=>x.m.total>0);
+  const comValor=f.creche.filter(x=>x.m.total>0&&(x.pago||f.cobravel(x)));
   const pagos=comValor.filter(x=>x.pago);
   const vencidos=comValor.filter(x=>!x.pago&&venceu(x));
   const venceHoje=comValor.filter(x=>!x.pago&&ehHoje(x));
@@ -10459,11 +10461,13 @@ function quedaFrequencia(p){
   if(base>=2&&atual<=base*0.5)return {base,atual};return null;
 }
 function renovacao(p){
-  const m=resumoMes(p);const meta=m.meta;const hoje=new Date();const dia=p.pagamentoDia||10;
-  let prox=new Date(hoje.getFullYear(),hoje.getMonth(),dia);if(prox<=hoje)prox=new Date(hoje.getFullYear(),hoje.getMonth()+1,dia);
-  const emDias=Math.round((prox-new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()))/86400000);
-  const restam=meta?Math.max(0,meta-m.vindas):null;
-  return {meta,vindas:m.vindas,restam,emDias,data:isoLocal(prox),acabando:meta?(restam<=3||(emDias<=3&&!p.pagamentos[MES])):false};
+  /* cada plano renova no seu próprio dia: começou dia 20, conta os dias
+     usados de 20 a 19 e renova no próximo dia 20, não no dia 1 do mês */
+  const rc=resumoCiclo(p);const meta=rc.esperadas;
+  const prox=dAddS(rc.fim,1);
+  const emDias=Math.max(0,Math.round((new Date(prox+'T12:00:00')-new Date(HOJE+'T12:00:00'))/86400000));
+  const restam=meta?Math.max(0,meta-rc.vindas):null;
+  return {meta,vindas:rc.vindas,restam,emDias,data:prox,acabando:meta?(restam<=3||(emDias<=3&&!rc.pago)):false};
 }
 /* ocorrências */
 const OCORR={saude:'🩺 Saúde',comportamento:'🐕 Comportamento',incidente:'⚠️ Incidente',elogio:'⭐ Elogio',outro:'📝 Outro'};
