@@ -2278,6 +2278,43 @@ label,th{letter-spacing:.06em}
 /* modal: hierarquia de acoes (principal > secundaria > dispensar) */
 .modal .etapas .btn.zap{flex:2 1 260px}
 .pago-q .duplo .btn.cinza{background:transparent;box-shadow:none;border-color:var(--bege)}
+
+/* ===== Apple pass: superficie limpa, sem cara de codigo ===== */
+:root{--sh-1:0 1px 2px rgba(62,48,39,.06),0 1px 1px rgba(62,48,39,.04);--sh-2:0 1px 2px rgba(62,48,39,.05),0 8px 24px -8px rgba(62,48,39,.14);--sh-3:0 2px 6px rgba(62,48,39,.06),0 24px 48px -12px rgba(62,48,39,.24)}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* botoes chapados, sem o degrau 3D */
+.btn,.btn.primario,.btn.secund,.btn.cinza,.btn.zap,.btn.verde,.btn.perigo,.btn.vermelho,.btn.pdf,.btn.maps,.btn.ok-btn,.btn.falta-btn,.modal .btn.cinza,.modal .btn.perigo{box-shadow:var(--sh-1)!important;border-radius:14px}
+.btn.primario{box-shadow:0 1px 2px rgba(217,164,30,.25),0 6px 16px -6px rgba(217,164,30,.45)!important}
+.btn.cinza,.modal .btn.cinza,.in-acoes .btn.secund{border:1px solid color-mix(in srgb,var(--bege) 80%,transparent)}
+.btn.pdf,.btn.maps,.btn.vermelho{border-width:1px}
+.btn-mini{border-radius:10px;font-weight:700}
+/* cartoes: borda fina, sombra em camadas, sem pulo no hover */
+.card,.in-box,.modal,.kpi,.desc-box,.ciclo-box{box-shadow:var(--sh-2)}
+.card:hover{transform:none;box-shadow:var(--sh-3)}
+.card,.in-box{border-color:color-mix(in srgb,var(--bege) 70%,transparent)}
+/* estados vazios: fundo suave no lugar da borda tracejada */
+[class*="vazio"],.vazio{border-style:solid!important;border-color:transparent!important;background:color-mix(in srgb,var(--bege-claro) 70%,transparent)!important}
+/* navegacao como controle segmentado */
+.nav{background:color-mix(in srgb,var(--bege-claro) 70%,transparent);border-color:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bege) 60%,transparent)}
+.nav button{transition:background-color .2s,color .2s}
+.nav button.on{background:var(--branco,#fff);color:var(--marrom-escuro);box-shadow:var(--sh-1),0 0 0 1px color-mix(in srgb,var(--bege) 70%,transparent)}
+/* campos: mesma altura, foco claro */
+.campo input,.campo select,.campo textarea,.desc-linha input,.desc-linha select{min-height:44px;border-radius:12px;transition:border-color .15s,box-shadow .15s}
+.campo input:focus,.campo select:focus,.campo textarea:focus,.desc-linha input:focus,.val-linha input:focus{border-color:var(--amarelo-forte);box-shadow:0 0 0 4px color-mix(in srgb,var(--amarelo) 30%,transparent);outline:none}
+/* modal: materializa (escala + desfoque) e fundo esmaece */
+.overlay{background:rgba(62,48,39,.32);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);animation:pf-scrim .22s ease-out}
+.overlay>.modal{animation:pf-sheet .34s cubic-bezier(.22,1,.36,1);box-shadow:var(--sh-3);border-radius:28px}
+@keyframes pf-scrim{from{opacity:0}to{opacity:1}}
+@keyframes pf-sheet{from{opacity:0;transform:scale(.96) translateY(8px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@media (max-width:640px){.overlay{padding:0;align-items:end}.overlay>.modal{border-radius:24px 24px 0 0;width:100%;max-width:none;animation-name:pf-sheet-up}}
+@keyframes pf-sheet-up{from{transform:translateY(100%)}to{transform:none}}
+.modal .fechar{box-shadow:var(--sh-1);border-color:transparent;background:color-mix(in srgb,var(--bege-claro) 80%,transparent)}
+/* numeros alinhados */
+.kpi b,.fat td,.ciclo-n b{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.overlay,.overlay>.modal{animation:pf-scrim .15s ease}}
+
+/* nada de borda tracejada: estado vazio vira faixa suave */
+.mais,.in-box .mais{border:0!important;background:color-mix(in srgb,var(--bege-claro) 75%,transparent)!important;border-radius:12px}
 </style>
 </head>
 <body>
@@ -12416,6 +12453,22 @@ window.addEventListener('load',()=>{
     if(document.body&&document.body.children.length>2)return;
     socorro(null);
   },12000);
+})();
+</script>
+<script id="sem-emoji">
+(function(){
+  const RX=/^\s*(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{25A0}-\u{25FF}][\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]*\s*)+/u;
+  const SEL='h1,h2,h3,h4,.btn,.btn-mini,.nav button,.tabbar button,.campo>label,.cfg-h,.desc-h>b,.ciclo-h>b,.grp>td';
+  function limpa(root){
+    (root.querySelectorAll?root:document).querySelectorAll(SEL).forEach(el=>{
+      if(el.closest('textarea,input,[contenteditable]'))return;
+      const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;
+      while((n=w.nextNode())){if(!n.nodeValue.trim())continue;const v=n.nodeValue.replace(RX,'');if(v!==n.nodeValue&&v.trim())n.nodeValue=v;break}
+    });
+  }
+  let t;const mo=new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>limpa(document),30)});
+  function go(){limpa(document);mo.observe(document.body,{childList:true,subtree:true})}
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
 })();
 </script>
 </body>
