@@ -2375,6 +2375,14 @@ body{background-image:none!important;background-color:var(--creme,#FFF9EF)}
 @keyframes pf-barra{from{transform:scaleX(0)}to{transform:none}}
 @keyframes pf-coluna{from{transform:scaleY(0)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.stat,.card,.cob-i,.serv,.in-box,.barra i,.barras i{animation:none!important}}
+
+/* data da rota: so a primeira letra maiuscula */
+.dia{text-transform:none!important}.dia::first-letter{text-transform:uppercase}
+/* tabelas no celular: rolam de lado em vez de vazar da tela */
+@media (max-width:720px){
+  .wrap table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .wrap table th,.wrap table td{white-space:nowrap}
+}
 </style>
 </head>
 <body>
