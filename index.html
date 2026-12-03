@@ -2384,6 +2384,43 @@ body{background-image:none!important;background-color:var(--creme,#FFF9EF)}
   .wrap table th,.wrap table td{white-space:nowrap}
 }
 </style>
+<style id="v2-heroui">
+/* ===== padrao visual HeroUI (primary / secondary / ghost, inputs "flat", chips suaves) ===== */
+.btn,.btn-mini,.sec-head .add,.sec-head .iniciar,.sec-head .ghost,#fab{border-radius:999px!important}
+.btn{min-height:44px}
+.btn-mini{min-height:34px;padding:7px 16px}
+/* secondary: fundo suave da cor, sem borda pesada */
+.btn.cinza,.btn-mini.cinza,.modal .btn.cinza,.sec-head .ghost,.in-acoes .btn.secund{background:color-mix(in srgb,var(--bege) 38%,transparent)!important;border:0!important;box-shadow:none!important;color:var(--marrom-escuro)!important}
+.btn.cinza:hover,.btn-mini.cinza:hover,.sec-head .ghost:hover,.in-acoes .btn.secund:hover{background:color-mix(in srgb,var(--bege) 58%,transparent)!important}
+/* press: escala (como HeroUI/iOS) */
+.btn:active,.btn-mini:active,.sec-head button:active,#fab:active,.nav button:active{transform:scale(.96)!important;transition:transform 80ms ease-out!important}
+/* inputs flat: preenchidos, sem borda, anel de foco */
+.campo input,.campo select,.campo textarea,.desc-linha input,.desc-linha select,.val-linha input,.busca input,input[type=search]{background:color-mix(in srgb,var(--bege) 26%,#fff)!important;border:1px solid transparent!important;border-radius:14px!important}
+.campo input:hover,.campo select:hover,.campo textarea:hover{background:color-mix(in srgb,var(--bege) 36%,#fff)!important}
+.campo input:focus,.campo select:focus,.campo textarea:focus,.desc-linha input:focus,.val-linha input:focus{background:#fff!important;border-color:var(--amarelo-forte)!important}
+/* chips suaves */
+.plano-chip,.chip,.tag,.badge-st{border-radius:999px!important;border:0!important;background:color-mix(in srgb,var(--bege) 35%,transparent)}
+/* tabelas: cabecalho em faixa arredondada, linhas sem grade */
+.fat th,.tabela th,table th{background:color-mix(in srgb,var(--bege) 30%,transparent)!important;font-size:11px;letter-spacing:.06em}
+table tr td{border-color:color-mix(in srgb,var(--bege) 45%,transparent)!important}
+table tbody tr:hover td{background:color-mix(in srgb,var(--amarelo) 7%,transparent)}
+/* ===== ilustracoes 3D ===== */
+.hero .mascote.ilus3d{width:210px!important;height:210px!important;flex:none;display:grid;place-items:center;background:none!important;border:0!important;box-shadow:none!important}
+.hero .mascote.ilus3d img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(62,48,39,.16));animation:pf-flutua 5s ease-in-out infinite}
+.sec-ilus{width:84px;height:84px;object-fit:contain;margin:-14px -4px -14px -8px;filter:drop-shadow(0 10px 14px rgba(62,48,39,.14));animation:pf-entra .6s cubic-bezier(.22,1,.36,1) both}
+.login-ilus{display:block;width:150px;height:150px;object-fit:contain;margin:-70px auto 4px;filter:drop-shadow(0 14px 18px rgba(62,48,39,.18));animation:pf-entra .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes pf-flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pf-entra{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:720px){.hero .mascote.ilus3d{width:130px!important;height:130px!important}.sec-ilus{width:64px;height:64px}}
+@media (prefers-reduced-motion:reduce){.hero .mascote.ilus3d img,.sec-ilus,.login-ilus{animation:none}}
+
+@media (max-width:720px){
+  .hero .stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+  .hero .stats .stat{min-width:0}
+  .sec-head:has(.sec-ilus){flex-wrap:wrap}
+  .sec-head:has(.sec-ilus) h2{flex:1 1 auto;min-width:0}
+}
+</style>
 </head>
 <body>
 
@@ -12572,6 +12609,25 @@ window.addEventListener('load',()=>{
   }
   let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>document.querySelectorAll('.stat b').forEach(b=>{if(b.offsetParent)anima(b)}),20)})
     .observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<script id="v2-ilus">
+/* ilustracoes 3D (geradas no Higgsfield) em cada tela */
+(function(){
+  const IMG=n=>`img/${n}.webp`;
+  const HERO={'view-inicio':'inicio','view-creche':'chamada','view-hotel':'hotel','view-transporte':'transporte'};
+  const SEC={'view-pets':'pets','view-cobranca':'cobranca','view-financeiro':'financeiro'};
+  function aplica(){
+    Object.entries(HERO).forEach(([id,n])=>{const m=document.querySelector('#'+id+' .hero .mascote');
+      if(m&&!m.classList.contains('ilus3d')){m.classList.add('ilus3d');m.innerHTML=`<img src="${IMG(n)}" alt="" decoding="async">`}});
+    Object.entries(SEC).forEach(([id,n])=>{const h=document.querySelector('#'+id+' .sec-head');
+      if(h&&!h.querySelector('.sec-ilus')){const im=new Image();im.className='sec-ilus';im.alt='';im.decoding='async';im.src=IMG(n);
+        const st=h.querySelector('h2 .st, h2 svg');if(st)st.style.display='none';h.prepend(im)}});
+    const lg=document.querySelector('#login .login-cx, #login .login-box, #login > div');
+    if(lg&&!lg.querySelector('.login-ilus')){const im=new Image();im.className='login-ilus';im.alt='';im.src=IMG('login');lg.prepend(im)}
+  }
+  let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(aplica,40)}).observe(document.documentElement,{childList:true,subtree:true});
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',aplica):aplica();
 })();
 </script>
 </body>
