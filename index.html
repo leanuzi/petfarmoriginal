@@ -2258,7 +2258,7 @@ button,.btn,.btn-mini{-webkit-tap-highlight-color:transparent;white-space:nowrap
 .fat td.r{font-variant-numeric:tabular-nums}
 /* etapas e botoes duplos sempre alinhados */
 .etapas{display:flex;flex-wrap:wrap;gap:10px}
-.etapas .btn{flex:1 1 220px}
+.etapas .btn{flex:1 1 auto}
 .duplo{display:flex;gap:10px}
 .duplo .btn{flex:1}
 /* valor a cobrar */
@@ -2276,7 +2276,7 @@ button,.btn,.btn-mini{-webkit-tap-highlight-color:transparent;white-space:nowrap
 h1,h2{letter-spacing:-.015em;line-height:1.12}
 label,th{letter-spacing:.06em}
 /* modal: hierarquia de acoes (principal > secundaria > dispensar) */
-.modal .etapas .btn.zap{flex:2 1 260px}
+.modal .etapas .btn.zap{flex:2 1 auto}
 .pago-q .duplo .btn.cinza{background:transparent;box-shadow:none;border-color:var(--bege)}
 
 /* ===== Apple pass: superficie limpa, sem cara de codigo ===== */
@@ -2779,6 +2779,97 @@ h1,h2,h3,h4,.sec-head h2,.balao h1{font-family:var(--display);letter-spacing:-.0
 .pf-part{position:fixed;z-index:200;pointer-events:none;width:10px;height:10px;border-radius:50%;will-change:transform,opacity}
 .pf-part.pata{width:16px;height:16px;border-radius:0;background:none!important}
 .pf-part.pata svg{width:100%;height:100%}
+</style>
+<style id="v33-login">
+/* ===== entrada (unidade, nuvem, quem esta usando, PIN): limpa e animada ===== */
+.unidades,.login{position:fixed;inset:0;z-index:120;display:grid!important;place-items:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;
+  background:radial-gradient(700px 480px at 85% -5%,rgba(255,200,87,.35),transparent 60%),radial-gradient(700px 520px at -10% 105%,rgba(47,138,98,.22),transparent 60%),var(--creme)!important}
+.un-caixa,.login-cx{width:min(440px,100%)!important;max-width:100%;margin:auto;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(19,48,42,.07);border-radius:28px;padding:26px 22px 22px!important;box-shadow:0 2px 6px rgba(19,48,42,.05),0 30px 60px -24px rgba(19,48,42,.28);text-align:center;position:relative}
+.login-topo,.un-topo{display:flex!important;align-items:center;justify-content:center;gap:10px;margin:0 0 6px!important}
+.login-topo .st,.un-topo .st{width:40px!important;height:40px!important}
+.login-topo b,.un-topo b{font-family:var(--display);font-size:24px!important;line-height:1;letter-spacing:-.02em;color:var(--marrom-escuro);display:block}
+.login-topo b span,.un-topo b span{color:var(--marca,#1F6B4F)!important}
+.login-topo small,.un-topo small{font-size:12px!important;font-weight:700;color:var(--texto-2);text-align:left;display:block;margin-top:2px}
+.login-cx h2{font-family:var(--display);font-size:22px!important;letter-spacing:-.02em;margin:14px 0 4px!important}
+.login-un{font-size:13px;font-weight:700;color:var(--texto-2);margin-bottom:14px}
+.login-voltar{position:absolute;top:16px;left:16px;font-size:13px!important;font-weight:700;color:var(--texto-2);padding:6px 10px;border-radius:999px;background:rgba(19,48,42,.05);z-index:2}
+.login-ilus{display:block;width:118px!important;height:118px!important;margin:-4px auto 2px!important;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(19,48,42,.18))}
+/* unidades: lista limpa */
+.un-cards{display:flex!important;flex-direction:column;gap:10px;margin-top:16px}
+.un-card{display:grid!important;grid-template-columns:48px 1fr 18px;grid-template-rows:auto auto;align-items:center;column-gap:12px;text-align:left!important;
+  min-height:0!important;padding:14px 14px!important;border-radius:18px!important;border:1px solid rgba(19,48,42,.08)!important;background:#fff!important;box-shadow:0 1px 2px rgba(19,48,42,.05)}
+.un-card .un-ico{grid-row:1/3;font-size:30px!important;width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--marca-suave,#E4F0EA)}
+.un-card b{font-size:17px!important;line-height:1.1;align-self:end}
+.un-card small{font-size:12.5px!important;align-self:start;white-space:normal}
+.un-card::after{content:"›";grid-column:3;grid-row:1/3;font-size:24px;font-weight:700;color:var(--texto-4)}
+.un-card:hover{border-color:var(--marca,#1F6B4F)!important;transform:translateY(-1px)}
+/* quem esta usando: grade de avatares */
+.login-users{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:6px 0 4px}
+.login-users button{display:flex!important;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 12px!important;border-radius:18px!important;min-height:0!important;
+  background:#fff!important;border:1px solid rgba(19,48,42,.08)!important;box-shadow:0 1px 2px rgba(19,48,42,.05)!important}
+.login-users button:hover{border-color:var(--marca,#1F6B4F)!important}
+.login-users .av{width:46px!important;height:46px!important;font-size:19px!important;border-radius:50%;display:grid;place-items:center;background:var(--marca-suave,#E4F0EA)!important;color:var(--marca,#1F6B4F)!important;border:0!important;font-weight:800}
+.login-users b{font-size:14.5px!important}
+.login-users small{font-size:11.5px!important;color:var(--texto-2)}
+/* PIN */
+.pin-nome{font-family:var(--display);font-size:20px;margin:4px 0 10px}
+.teclado{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:12px auto 0}
+.teclado button{height:56px!important;border-radius:18px!important;font-size:22px!important;font-weight:700;background:#fff!important;border:1px solid rgba(19,48,42,.08)!important;box-shadow:0 1px 2px rgba(19,48,42,.05)}
+.teclado button:active{transform:scale(.94);background:var(--marca-suave,#E4F0EA)!important}
+.versiculo{margin-top:16px!important;padding:12px 14px!important;border-radius:16px;background:rgba(19,48,42,.04)!important;border:0!important;font-size:12.5px}
+.versiculo p{font-size:13px!important;line-height:1.45}
+.login-rod{font-size:11.5px!important;color:var(--texto-3);margin-top:12px}
+/* nuvem */
+#nuvem-login .campo{text-align:left}
+#nuvem-login .btn.primario{width:100%}
+.login-topo>div,.un-topo>div{text-align:left}
+#login .login-cx{padding-top:52px!important}
+.un-card{grid-template-columns:44px 1fr 14px!important;padding:12px!important}
+.un-card .un-ico{width:44px;height:44px;font-size:26px!important}
+/* animacao de abertura */
+@media (prefers-reduced-motion:no-preference){
+  .un-caixa,.login-cx{animation:pf-cx .6s cubic-bezier(.22,1,.36,1) both}
+  @keyframes pf-cx{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+  .login-ilus{animation:pf-cai .8s cubic-bezier(.34,1.56,.64,1) .15s both!important}
+  @keyframes pf-cai{from{opacity:0;transform:translateY(-30px) scale(.7) rotate(-8deg)}to{opacity:1;transform:none}}
+  .login-topo,.un-topo,.login-cx h2,.login-un{animation:pf-sobe .5s cubic-bezier(.22,1,.36,1) both}
+  .login-topo,.un-topo{animation-delay:.18s}.login-cx h2{animation-delay:.24s}.login-un{animation-delay:.28s}
+  .un-card,.login-users button,.teclado button,#nuvem-login .campo,#nuvem-login .btn{animation:pf-sobe .45s cubic-bezier(.22,1,.36,1) both}
+  .un-card:nth-child(1),.login-users button:nth-child(1){animation-delay:.3s}
+  .un-card:nth-child(2),.login-users button:nth-child(2){animation-delay:.36s}
+  .un-card:nth-child(3),.login-users button:nth-child(3){animation-delay:.42s}
+  .login-users button:nth-child(4){animation-delay:.48s}.login-users button:nth-child(n+5){animation-delay:.54s}
+  .teclado button{animation-delay:.1s}
+  .versiculo{animation:pf-sobe .5s ease .55s both}
+  .login-users button,.un-card{transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s}
+  .login-users button:active,.un-card:active{transform:scale(.96)!important}
+  .pin-pontos i,.pin-pontos span{transition:transform .2s cubic-bezier(.34,1.56,.64,1),background-color .2s}
+}
+@media (max-width:420px){
+  .un-caixa,.login-cx{padding:22px 16px 18px!important;border-radius:24px}
+  .login-users{grid-template-columns:repeat(2,1fr)}
+  .login-ilus{width:96px!important;height:96px!important}
+}
+</style>
+<style id="v34-clicaveis">
+/* WhatsApp sempre verde, em qualquer tela */
+.btn.zap,button.zap{background:#25D366!important;color:#fff!important}
+.btn.zap:hover,button.zap:hover{background:#22c05d!important}
+.btn.zap svg,.btn.zap .st{color:#fff;fill:currentColor}
+/* botoes em coluna nunca esticam na altura */
+.etapas>.btn,.duplo>.btn,.acoes>.btn{flex-basis:auto!important;height:auto;min-height:44px;max-height:64px}
+/* ===== tudo que e clicavel tem sombrinha ===== */
+.btn,.btn-mini,.ghost,.iconbtn,.un-badge,.busca-btn,#fab,.chip,.chips button,.sec-head .add,.sec-head .iniciar,.sec-head .ghost,
+.login-users button,.un-card,.teclado button,.cob-i .btn-mini,.tel-zap,.midia .zap,.btn-foto,.fechar,
+.cb-abas button.on,.subabas button.on,.pf21 .pf-abas button.on,.cfg21 .cfg-menu button.on,select,input[type=file]::file-selector-button{
+  box-shadow:0 1px 2px rgba(19,48,42,.10),0 3px 8px -3px rgba(19,48,42,.18)!important}
+.btn.primario,.btn.zap,#fab,.btn.secund,.sec-head .add{box-shadow:0 1px 2px rgba(19,48,42,.14),0 6px 14px -6px rgba(19,48,42,.38)!important}
+@media (hover:hover){
+  .btn:hover,.btn-mini:hover,.ghost:hover,.iconbtn:hover,.chip:hover,.chips button:hover,.un-card:hover,.login-users button:hover{box-shadow:0 2px 4px rgba(19,48,42,.12),0 8px 18px -6px rgba(19,48,42,.28)!important}
+}
+.btn:active,.btn-mini:active,.chip:active,.iconbtn:active{box-shadow:0 1px 1px rgba(19,48,42,.12)!important}
+.btn-txt{text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -13053,6 +13144,7 @@ window.addEventListener('load',()=>{
     Object.entries(SEC).forEach(([id,n])=>{const h=document.querySelector('#'+id+' .sec-head');
       if(h&&!h.querySelector('.sec-ilus')){const im=new Image();im.className='sec-ilus';im.alt='';im.decoding='async';im.src=IMG(n);
         const st=h.querySelector('h2 .st, h2 svg');if(st)st.style.display='none';h.prepend(im)}});
+    const ux=document.querySelector('#unidades .un-caixa');if(ux&&!ux.querySelector('.login-ilus')){const im=new Image();im.className='login-ilus';im.alt='';im.src=IMG('login');ux.prepend(im)}
     const lg=document.querySelector('#login .login-cx, #login .login-box, #login > div');
     if(lg&&!lg.querySelector('.login-ilus')){const im=new Image();im.className='login-ilus';im.alt='';im.src=IMG('login');lg.prepend(im)}
   }
@@ -13221,6 +13313,14 @@ window.addEventListener('load',()=>{
   /* sininho balanca se tiver aviso */
   const sino=()=>{const b=document.getElementById('btn-notif'),n=document.getElementById('notif-badge');if(b&&n)b.classList.toggle('tem',!!(+n.textContent)&&!n.classList.contains('hidden'))};
   setTimeout(sino,800);
+})();
+</script>
+<script id="v34-ov">
+/* janela nova sempre abre no topo (o fundo era reaproveitado e guardava a rolagem da janela anterior) */
+(function(){
+  const chave=o=>{const m=o.querySelector('.modal');if(!m)return '';const h=m.querySelector('h2,h1');return (m.id||'')+'|'+m.className.split(' ').slice(0,2).join('.')+'|'+(h?h.textContent.trim().slice(0,40):'')};
+  new MutationObserver(()=>{document.querySelectorAll('.overlay').forEach(o=>{const k=chave(o);if(k&&o.dataset.pfk!==k){o.dataset.pfk=k;o.scrollTop=0}})})
+    .observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
