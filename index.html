@@ -2224,6 +2224,61 @@ img,svg,video,canvas{max-width:100%}
 
 
 </style>
+<style id="polimento">
+/* ====== polimento 12/2026: botoes e organizacao ======
+   mesmas cores; so ordem, alinhamento e consistencia */
+[hidden]{display:none!important}
+button,.btn,.btn-mini{-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.btn{min-height:46px;border-radius:16px;line-height:1.15;text-wrap:balance;
+  transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s,background-color .16s,border-color .16s}
+.btn small{display:block;font-family:var(--body);font-size:12px;font-weight:700;opacity:.75;white-space:normal}
+.btn:not(.ok):not(.falta):hover{transform:translateY(-1px)}
+.btn:not(.ok):not(.falta):active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.btn.primario{box-shadow:0 3px 0 var(--amarelo-forte),0 6px 14px rgba(91,70,54,.10)}
+.btn.secund{box-shadow:0 3px 0 #24191A,0 6px 14px rgba(62,48,39,.14)}
+.btn.cinza{box-shadow:0 3px 0 var(--bege)}
+.btn.zap{box-shadow:0 3px 0 #1B9E4B,0 6px 14px rgba(37,211,102,.18)}
+.btn.verde{box-shadow:0 3px 0 #6FA36F}
+.btn-mini{min-height:36px;padding:8px 16px;border-radius:12px;transition:transform .15s,background-color .15s}
+.btn-mini:hover{transform:translateY(-1px)}
+.btn-mini:active{transform:translateY(1px)}
+.btn:focus-visible,.btn-mini:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:3px solid var(--amarelo);outline-offset:2px}
+.btn:disabled,.btn-mini:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+@media (prefers-reduced-motion:reduce){.btn,.btn-mini{transition:none}.btn:hover,.btn-mini:hover{transform:none}}
+/* Proximas acoes: o principal se destaca, o resto vira grade organizada */
+.in-acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.in-acoes .btn{margin:0;max-width:none;font-size:15px;padding:12px 10px}
+.in-acoes .btn.primario{grid-column:1/-1;font-size:17px;min-height:52px}
+.in-acoes .btn.secund{background:var(--branco);color:var(--marrom-escuro);border:1px solid var(--bege);box-shadow:0 3px 0 var(--bege)}
+.in-acoes .btn.secund:hover{background:var(--amarelo-suave,#FFF4CC)}
+@media (max-width:640px){.in-acoes{grid-template-columns:1fr}}
+/* tabelas de fatura: numero nunca quebra */
+.fat th,.fat td.r{white-space:nowrap}
+.fat td.r{font-variant-numeric:tabular-nums}
+/* etapas e botoes duplos sempre alinhados */
+.etapas{display:flex;flex-wrap:wrap;gap:10px}
+.etapas .btn{flex:1 1 220px}
+.duplo{display:flex;gap:10px}
+.duplo .btn{flex:1}
+/* valor a cobrar */
+.val-linha{display:flex;gap:8px;margin-top:8px;align-items:center}
+.val-linha input{flex:1;min-width:0;background:var(--branco);border:1px solid var(--bege);border-radius:10px;padding:10px 12px;font-weight:800;font-size:16px;color:var(--marrom-escuro);font-variant-numeric:tabular-nums}
+.val-linha .btn{flex:none;width:auto;margin:0;min-height:42px;font-size:13px;padding:8px 14px}
+
+/* Apple: resposta no toque (aperta ao pressionar), sem pular */
+.btn:not(.ok):not(.falta):hover,.btn-mini:hover{transform:none;filter:brightness(1.03)}
+.btn:not(.ok):not(.falta):active,.btn-mini:active,.chip:active,.fechar:active{transform:scale(.97);transition:transform 90ms ease-out}
+/* barra de cima translucida, conteudo passa por baixo */
+.topbar{background:color-mix(in srgb,var(--creme,#FFF9EF) 78%,transparent);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+@media (prefers-reduced-transparency:reduce){.topbar{background:var(--creme,#FFF9EF);backdrop-filter:none}}
+/* tipografia: titulo grande mais justo, rotulo pequeno mais aberto */
+h1,h2{letter-spacing:-.015em;line-height:1.12}
+label,th{letter-spacing:.06em}
+/* modal: hierarquia de acoes (principal > secundaria > dispensar) */
+.modal .etapas .btn.zap{flex:2 1 260px}
+.pago-q .duplo .btn.cinza{background:transparent;box-shadow:none;border-color:var(--bege)}
+</style>
 </head>
 <body>
 
@@ -7281,7 +7336,7 @@ function render(){
     const todosCaes=caesDoCadastro(p);
     const parcial=p.status==='presente'&&todosCaes.length>1&&veio.length<todosCaes.length;
     const pill={pendente:'Sem marcar',
-                presente:parcial?`Só ${veio.join(' e ')} · ${p.chegou}`:`Presente · ${p.chegou}`,
+                presente:parcial?`Só ${veio.join(' e ')}${p.chegou?' · '+p.chegou:''}`:(p.chegou?`Presente · ${p.chegou}`:'Presente'),
                 faltou:'Faltou hoje'}[p.status];
     const nv=niverInfo(p);
     const selo=nv&&nv.hoje?'<span class="selo-mini">🎂 hoje</span>':nv&&nv.dias<=7?`<span class="selo-mini">🎂 ${nv.dias}d</span>`:'';
@@ -10077,7 +10132,7 @@ function abrirCobrancaCreche(id,ym){
       ${pode('descontos')?campoDesconto('cc-desc',(p.cobrancas[ym]||{}).desconto||p.descontoFixo,resumoMes(p,ym).bruto):''}
       <div class="desc-box" style="margin-top:10px">
         <div class="desc-h"><b>✏️ Valor a cobrar</b><span id="cc-val-res">${resumoMes(p,ym).editado!=null?'editado · calculado '+brl(resumoMes(p,ym).calculado):'calculado pelo sistema'}</span></div>
-        <div class="desc-linha">
+        <div class="val-linha">
           <input id="cc-val" type="number" min="0" step="0.01" value="${resumoMes(p,ym).total}" aria-label="Valor a cobrar">
           <button type="button" class="btn cinza" id="cc-val-volta" ${resumoMes(p,ym).editado!=null?'':'hidden'}>Voltar ao calculado</button>
         </div>
