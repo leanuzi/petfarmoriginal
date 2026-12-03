@@ -2308,7 +2308,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 @keyframes pf-sheet{from{opacity:0;transform:scale(.96) translateY(8px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 /* celular: janela sobe de baixo, mas comeca no topo quando e mais alta que a tela (antes cortava o comeco) */
 @media (max-width:640px){.overlay{padding:0;align-items:start!important;align-content:start}.overlay>.modal{margin-top:auto;border-radius:24px 24px 0 0;width:100%;max-width:none;animation-name:pf-sheet-up;max-height:none}}
-@keyframes pf-sheet-up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pf-sheet-up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 .modal .fechar{box-shadow:var(--sh-1);border-color:transparent;background:color-mix(in srgb,var(--bege-claro) 80%,transparent)}
 /* numeros alinhados */
 .kpi b,.fat td,.ciclo-n b{font-variant-numeric:tabular-nums}
@@ -2870,6 +2870,80 @@ h1,h2,h3,h4,.sec-head h2,.balao h1{font-family:var(--display);letter-spacing:-.0
 }
 .btn:active,.btn-mini:active,.chip:active,.iconbtn:active{box-shadow:0 1px 1px rgba(19,48,42,.12)!important}
 .btn-txt{text-decoration:underline;text-underline-offset:3px}
+</style>
+<style id="v4-org">
+/* ===== formularios em blocos (cadastro do pet, editar, reservas) ===== */
+.overlay{grid-template-columns:minmax(0,1fr)}
+.fs4 .fsec>.cfg-h:first-child{justify-content:flex-start!important;text-align:left!important}
+.modal.form.fs4{width:min(860px,100%)!important;min-width:0;max-width:none;padding:0!important;overflow:visible}
+.fs4>.fs-topo{position:sticky;top:0;z-index:6;padding:20px 24px 12px;background:rgba(246,244,238,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:28px 28px 0 0;border-bottom:1px solid rgba(19,48,42,.06)}
+.fs4>.fs-topo h2{margin:0 44px 10px 0!important;font-size:24px!important}
+.fs4 .fs-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px}
+.fs4 .fs-nav::-webkit-scrollbar{display:none}
+.fs4 .fs-nav button{flex:none;padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px;color:var(--marrom);background:#fff;box-shadow:0 1px 2px rgba(19,48,42,.10),0 3px 8px -3px rgba(19,48,42,.18)}
+.fs4 .fs-nav button.on{background:var(--marrom-escuro);color:#fff}
+.fs4 .fs-corpo{padding:16px 24px 8px;display:flex;flex-direction:column;gap:14px}
+.fs4 .fsec{background:#fff;border:1px solid rgba(19,48,42,.07);border-radius:22px;padding:18px 18px 8px;box-shadow:0 1px 2px rgba(19,48,42,.04);scroll-margin-top:120px}
+.fs4 .fsec>.cfg-h:first-child{display:flex;align-items:center;gap:10px;margin:0 0 12px!important;padding:0!important;border:0!important;background:none!important;
+  font-family:var(--display);font-size:18px!important;font-weight:700;letter-spacing:-.02em;color:var(--marrom-escuro);text-transform:none!important}
+.fs4 .fsec>.cfg-h:first-child::before{content:attr(data-n);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--marca-suave,#E4F0EA);color:var(--marca,#1F6B4F);font-size:14px;font-weight:800;flex:none}
+.fs4 .fsec.topo{display:flex!important;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding:16px 18px}
+.fs4 .fsec.topo .foto-edit{order:-1}
+.fs4 .tipos-cad .check,.fs4 .tipos-cad>*{flex:0 0 auto!important}
+.fs4 .fsec.topo .tipos-cad{display:flex!important;flex-direction:column!important;gap:8px}
+.fs4 .fsec.topo .foto-edit{margin:0!important;display:flex;align-items:center;gap:14px}
+.fs4 .fsec.topo .foto-edit .foto{width:84px!important;height:84px!important;margin:0!important}
+.fs4 .fsec.topo .tipos-cad{margin:0!important;background:none!important;border:0!important;padding:0!important;display:flex;flex-direction:column;gap:8px}
+.fs4 .irm-cx{background:none!important;border:0!important;padding:0!important}
+.fs4 .fs-pe{position:sticky;bottom:0;z-index:6;padding:12px 24px calc(16px + env(safe-area-inset-bottom));background:rgba(246,244,238,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:0 0 28px 28px;border-top:1px solid rgba(19,48,42,.06);display:flex;justify-content:center}
+.fs4 .fs-pe .btn{margin:0!important;width:min(380px,100%)}
+.fs4 .fechar{position:absolute;top:16px;right:16px;z-index:8}
+@media (max-width:640px){
+  .fs4>.fs-topo{padding:16px 14px 10px;border-radius:24px 24px 0 0}
+  .fs4>.fs-topo h2{font-size:20px!important}
+  .fs4 .fs-corpo{padding:12px 10px 6px;gap:10px}
+  .fs4 .fsec{padding:14px 14px 4px;border-radius:18px}
+  .fs4 .fsec.topo{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .fs4 .fsec.topo .tipos-cad{flex-direction:row;flex-wrap:wrap;justify-content:center}
+  .fs4 .row2,.fs4 .row3{grid-template-columns:1fr!important}
+  .fs4 .row3:has(#f-porte),.fs4 .row2:has(#f-idade),.fs4 .row2:has(#f-pag),.fs4 .row2:has(#x-transp),.fs4 .row2:has(input[type=date]){display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 10px}
+  .fs4 .row3:has(#f-porte)>.campo:first-child{grid-column:1/-1}
+  .fs4 .fs-pe{padding:10px 12px calc(12px + env(safe-area-inset-bottom));border-radius:0}
+}
+.fs4 .campo label{font-size:11px!important}
+.fs4 .campo input,.fs4 .campo select{font-size:15px!important;min-height:44px}
+/* ===== Configuracoes no celular: tela cheia, menos zoom ===== */
+@media (max-width:820px){
+  .overlay>.modal.form.cfg21{min-height:100dvh;border-radius:0!important;margin:0!important;grid-template-rows:auto 1fr auto}
+  .cfg21 .cfg-menu{position:sticky;top:0;z-index:5;background:rgba(246,244,238,.94)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:14px 56px 10px 12px!important;gap:6px}
+  .cfg21 .cfg-menu button{font-size:13px!important;padding:8px 14px!important;background:#fff;box-shadow:0 1px 2px rgba(19,48,42,.10),0 3px 8px -3px rgba(19,48,42,.18)}
+  .cfg21 .cfg-menu button.on{background:var(--marrom-escuro)!important;color:#fff!important}
+  .cfg21 .fechar{position:fixed!important;top:12px;right:12px;z-index:9}
+  .cfg21 .cfg-corpo{padding:12px 12px 8px!important}
+  .cfg21 .cfg-bloco{background:#fff;border-radius:18px;padding:14px 14px 6px;border:1px solid rgba(19,48,42,.07)}
+  .cfg21 .cfg-bloco>.tb{font-size:18px!important;margin-bottom:10px!important}
+  .cfg21 .campo label{font-size:10.5px!important}
+  .cfg21 .campo input,.cfg21 .campo select{font-size:15px!important;min-height:42px;padding:8px 12px!important}
+  .cfg21 .row3,.cfg21 .row2{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 10px}
+  .cfg21 .row3>.campo:first-child:nth-last-child(3){grid-column:1/-1}
+  .cfg21 .cfg-pe{position:sticky;bottom:0;background:rgba(246,244,238,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .cfg21 .cfg-pe .nota{font-size:11px!important}
+  .cfg21 label.check{font-size:13px!important}
+}
+/* ===== Hotel: o que importa primeiro, mapa embaixo ===== */
+#view-hotel:not(.hidden){display:flex;flex-direction:column}
+#view-hotel>.hero{order:1}#view-hotel>.sec-head{order:2}
+#view-hotel>section.hsec:nth-of-type(3){order:3}
+#view-hotel>section.hsec:nth-of-type(4){order:4}
+#view-hotel>section.hsec:nth-of-type(5){order:5}
+#view-hotel>#h-mapa{order:6}
+.hcal .hd{background:#fff!important;border:1px solid rgba(19,48,42,.08)!important;box-shadow:0 1px 2px rgba(19,48,42,.05)}
+.hcal .hd.ok{background:var(--verde-bg,#E2F1E8)!important;border-color:var(--verde-borda,#BFE0CC)!important}
+.hcal .hd.quase{background:var(--amarelo-suave,#FFF4DA)!important;border-color:var(--amarelo)!important}
+.hcal .hd.cheio{background:var(--vermelho-bg,#FCE8E4)!important;border-color:var(--vermelho)!important}
+.hcal .hd.hoje{box-shadow:0 0 0 2px var(--marca,#1F6B4F)!important}
+.hcal .hd.blank{background:transparent!important;border:0!important;box-shadow:none!important}
+#view-hotel .hsec .grid:empty::after{content:"Ninguém por aqui agora";display:block;padding:14px;border-radius:16px;background:rgba(19,48,42,.04);color:var(--texto-2);font-weight:600;font-size:13px}
 </style>
 </head>
 <body>
@@ -13321,6 +13395,38 @@ window.addEventListener('load',()=>{
   const chave=o=>{const m=o.querySelector('.modal');if(!m)return '';const h=m.querySelector('h2,h1');return (m.id||'')+'|'+m.className.split(' ').slice(0,2).join('.')+'|'+(h?h.textContent.trim().slice(0,40):'')};
   new MutationObserver(()=>{document.querySelectorAll('.overlay').forEach(o=>{const k=chave(o);if(k&&o.dataset.pfk!==k){o.dataset.pfk=k;o.scrollTop=0}})})
     .observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script id="v4-org-js">
+/* formularios longos viram blocos numerados com atalhos no topo e botao fixo embaixo */
+(function(){
+  function monta(m){
+    if(m.classList.contains('fs4')||m.classList.contains('cfg21'))return;
+    const hs=[...m.children].filter(c=>c.classList&&c.classList.contains('cfg-h'));
+    if(hs.length<2)return;
+    m.classList.add('fs4');
+    const topo=document.createElement('div');topo.className='fs-topo';
+    const corpo=document.createElement('div');corpo.className='fs-corpo';
+    const pe=document.createElement('div');pe.className='fs-pe';
+    const h2=m.querySelector(':scope>h2');if(h2)topo.appendChild(h2);
+    const nav=document.createElement('nav');nav.className='fs-nav';topo.appendChild(nav);
+    let sec=document.createElement('section');sec.className='fsec topo';let n=0;const secs=[];
+    const kids=[...m.children].filter(c=>c!==topo&&!c.matches('.fechar'));
+    const ok=kids.filter(c=>c.matches('button.btn.primario,.btn.primario')).pop();
+    kids.forEach(c=>{
+      if(c===ok){pe.appendChild(c);return}
+      if(c.classList.contains('cfg-h')){if(sec.children.length)corpo.appendChild(sec);sec=document.createElement('section');sec.className='fsec';n++;c.dataset.n=n;secs.push([sec,c.textContent.trim()])}
+      sec.appendChild(c);
+    });
+    if(sec.children.length)corpo.appendChild(sec);
+    const t=corpo.querySelector('.fsec.topo');if(t&&!t.children.length)t.remove();
+    nav.innerHTML=secs.map(([,txt],i)=>`<button type="button" data-fs="${i}">${txt}</button>`).join('');
+    m.append(topo,corpo);if(pe.children.length)m.appendChild(pe);
+    nav.addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)return;secs[+b.dataset.fs][0].scrollIntoView({behavior:'smooth',block:'start'});nav.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+    const ov=m.closest('.overlay');
+    if(ov&&'IntersectionObserver' in window){const io=new IntersectionObserver(en=>{en.forEach(x=>{if(x.isIntersecting){const i=secs.findIndex(s=>s[0]===x.target);nav.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i))}})},{root:ov,rootMargin:'-140px 0px -55% 0px'});secs.forEach(s=>io.observe(s[0]))}
+  }
+  let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>document.querySelectorAll('.overlay .modal.form').forEach(m=>{try{monta(m)}catch(e){console.warn(e)}}),15)}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
