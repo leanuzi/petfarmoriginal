@@ -5735,9 +5735,12 @@ const mesACobrar=()=>MES;
 const INICIO_COBRANCA='2026-09';                   // setembro e o 1o mes cobrado (e vence em setembro)
 const inicioCobranca=()=>((typeof cfg!=='undefined'&&cfg.inicioCobranca)||INICIO_COBRANCA).slice(0,7);
 const mesCobravel=ym=>(ym||MES)>=inicioCobranca();
+/* cada plano renova no dia em que comecou (p.inicioPlano). Sem essa data,
+   cai no dia do pagamento, como era antes. */
+const diaRenova=p=>Math.min(28,Math.max(1,(p&&p.inicioPlano?+p.inicioPlano.slice(8,10):0)||(p&&p.pagamentoDia)||10));
 function cicloDe(p,ref){
   ref=ref||HOJE;
-  const D=Math.min(28,Math.max(1,p.pagamentoDia||10));   // 28 pra não sumir em fevereiro
+  const D=diaRenova(p);   // 28 no maximo pra não sumir em fevereiro   // 28 pra não sumir em fevereiro
   const [Y,M,DD]=ref.split('-').map(Number);
   const ini=new Date(Y,(DD<D?M-2:M-1),D,12);
   const fim=new Date(ini);fim.setMonth(fim.getMonth()+1);fim.setDate(fim.getDate()-1);
@@ -5769,8 +5772,11 @@ function resumoCiclo(p,ref){
 }
 const fmtCurto=d=>{const [y,m,dd]=d.split('-');return dd+'/'+m};
 function resumoMes(p,ym=MES){
-  const vindas=doMes(p.presencas,ym).length, faltas=doMes(p.faltas,ym).length;
   const pl=PLANOS[p.plano];
+  /* plano com pacote conta os dias usados no ciclo dele (do dia que renova
+     ate a vespera do proximo), nao do dia 1 ao 30 do mes */
+  const _cic=(pl.vezes&&!temValorCombinado(p))?cicloDe(p,ym===MES?HOJE:(ym+'-'+pad(new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate()))):null;
+  const vindas=_cic?noCiclo(p.presencas,_cic):doMes(p.presencas,ym).length, faltas=_cic?noCiclo(p.faltas,_cic):doMes(p.faltas,ym).length;
   const meta=pl.vezes?pl.vezes*4:0; // ≈ 4 semanas
   const diaria=p.plano==='avulso'?(p.peso<=10?AVULSO.ate10:AVULSO.acima10):0;
   const transp=p.transporte==='diferenciado'?(+p.precoTransporte||0):TRANSPORTE[p.transporte].preco;
@@ -5785,7 +5791,11 @@ function resumoMes(p,ym=MES){
      dela fica em Financeiro do Transporte. transpVezes/valorTransp continuam
      calculados porque aquela tela, o boletim e os relatorios usam. */
   const bruto=valorPlano+valorHotel;const desconto=descontoDe(p,ym);const abat=calcDesc(desconto,bruto);
-  return {vindas,faltas,meta:combinado?0:meta,diaria,extras:combinado?0:extras,combinado,transp,transpVezes,valorPlano,valorTransp:transpVezes*transp,hosp,valorHotel,bruto,desconto,abatimento:abat,total:Math.max(0,bruto-abat)};
+  const calculado=Math.max(0,bruto-abat);
+  /* valor que a recepcao editou na mao na fatura: fica salvo no mes */
+  const _ve=((p.cobrancas||{})[ym]||{}).valorEditado;
+  const editado=(_ve!=null&&_ve!=='')?Math.max(0,+_ve):null;
+  return {vindas,faltas,meta:combinado?0:meta,diaria,extras:combinado?0:extras,combinado,transp,transpVezes,valorPlano,valorTransp:transpVezes*transp,hosp,valorHotel,bruto,desconto,abatimento:abat,calculado,editado,ciclo:_cic,total:editado!=null?editado:calculado};
 }
 let filtro='todos', busca='', porte='', planoF='';
 /* persistência local (fotos e marcações ficam salvas no navegador) */
@@ -7795,6 +7805,7 @@ function abrirEditar(id){
       <div class="cfg-h">🗓 Plano e pagamento</div>
       <div class="row2">
         <div class="campo obrig"><label for="e-pag">Dia do pagamento</label><input id="e-pag" type="number" min="1" max="31" value="${p.pagamentoDia||10}"></div>
+        <div class="campo"><label for="e-inicio">🔄 Plano começou em <small style="font-weight:700;color:var(--texto-2)">· renova todo mês nesse dia</small></label><input id="e-inicio" type="date" value="${p.inicioPlano||''}"></div>
         <div class="campo"><label for="e-diaria">🏡 Diária no hotel <small style="font-weight:700;color:var(--texto-2)">· opcional</small></label><input id="e-diaria" type="number" min="0" step="5" value="${p.diariaHotel||''}" placeholder="Vazio = usa a tabela"></div>
       </div>
       ${camposPlano(p)}
@@ -7844,7 +7855,7 @@ function abrirEditar(id){
     if(!tutor){$('#e-tutor').focus();$('#e-tutor').style.borderColor='var(--vermelho)';return}
     if(tel.length<10){$('#e-tel').focus();$('#e-tel').style.borderColor='var(--vermelho)';return}
     const planoAntes=p.plano,transpAntes=p.transporte;
-    p.nome=nome;p.raca=$('#e-raca').value;p.porte=$('#e-porte').value;p.tutor=tutor;p.telefone=tel;if(tel2.length>=10)p.telefoneTransporte=tel2;else delete p.telefoneTransporte;p.pagamentoDia=Math.min(31,Math.max(1,parseInt($('#e-pag').value)||10));
+    p.nome=nome;p.raca=$('#e-raca').value;p.porte=$('#e-porte').value;p.tutor=tutor;p.telefone=tel;if(tel2.length>=10)p.telefoneTransporte=tel2;else delete p.telefoneTransporte;p.pagamentoDia=Math.min(31,Math.max(1,parseInt($('#e-pag').value)||10));{const _ip=$('#e-inicio')&&$('#e-inicio').value;if(_ip)p.inicioPlano=_ip;else delete p.inicioPlano;}
     const gr2=($('#e-grupo')||{value:''}).value.trim();
     if(gr2.indexOf('http')===0)p.zapGrupo=gr2;else delete p.zapGrupo;
     if(($('#e-irmao-chk')||{}).checked){const li=lerIrmaos('e');if(li.length)p.irmaos=li;else delete p.irmaos}else delete p.irmaos;
@@ -9938,10 +9949,13 @@ function itensCreche(p,ym){
      um item de R$ 485 embaixo de um total de R$ 900. */
   if(m.combinado)it.push({d:`${nomePlano(p)} · ${ymNome(ym)} (${m.vindas} ${m.vindas===1?'dia':'dias'} de creche)`,q:1,v:m.valorPlano,t:m.valorPlano});
   else if(p.plano==='avulso'){if(m.vindas||!m.hosp.length)it.push({d:`Diária avulsa (${p.peso<=10?'até 10 kg':'acima de 10 kg'})${m.vindas?' · dias '+fmtDias(doMes(p.presencas,ym)):''}`,q:m.vindas,v:diaria,t:m.vindas*diaria})}
-  else{it.push({d:`Plano ${pl.nome} (${m.vindas} de ${m.meta} dias)`,q:1,v:pl.preco,t:pl.preco});if(m.extras)it.push({d:'Dias extras além do plano',q:m.extras,v:diaria,t:m.extras*diaria})}
+  else{it.push({d:`Plano ${pl.nome} (${m.vindas} de ${m.meta} dias${m.ciclo?` · ${fmtCurto(m.ciclo.inicio)} a ${fmtCurto(m.ciclo.fim)}`:''})`,q:1,v:pl.preco,t:pl.preco});if(m.extras)it.push({d:'Dias extras além do plano',q:m.extras,v:diaria,t:m.extras*diaria})}
   /* transporte nao entra na fatura — fica em Financeiro do Transporte */
   m.hosp.forEach(r=>{const c=contaHotel(r);it.push({hotel:true,d:`Hotel · dormiu ${c.n===1?'a noite':'as noites'} de ${fmtDias(c.dias.map(x=>x.iso))} (${c.n} ${c.n===1?'diária':'diárias'}${r.sinalPago?` = ${brl(c.total)}, menos o sinal de ${brl(c.sinal)} já pago`:''})`,q:c.n,v:c.v,t:c.restante})});
   if(m.abatimento)it.push({desc:true,d:`Desconto${m.desconto.motivo?' · '+m.desconto.motivo:''}${m.desconto.tipo==='%'?` (${m.desconto.valor}%)`:''}`,q:1,v:-m.abatimento,t:-m.abatimento});
+  if(m.editado!=null){const dif=Math.round((m.editado-m.calculado)*100)/100;
+    if(dif<0)it.push({desc:true,d:'Ajuste no valor',q:1,v:dif,t:dif});
+    else if(dif>0)it.push({d:'Ajuste no valor',q:1,v:dif,t:dif});}
   return {it,total:m.total,m};
 }
 /* separa os itens da fatura em creche, hospedagem e desconto, com o
@@ -10038,7 +10052,7 @@ function abrirCobrancaCreche(id,ym){
       <h2 id="cc-t"><span class="mini">${avatar(p)}</span> Fatura de ${nomeCompleto(p)} · ${ymNome(ym)}</h2>
       <div class="sub">${nomePlano(p)}${resumoMes(p,ym).hosp.length?` + ${resumoMes(p,ym).hosp.length} ${resumoMes(p,ym).hosp.length===1?'hospedagem':'hospedagens'} 🏡`:''} · tutor ${p.tutor}${p.telefone?` · ${telFmt(p.telefone)}`:''} · vence dia ${p.pagamentoDia}${cob.enviada?` · cobrança enviada ${fmtData(cob.enviada)}`:''}</div>
       ${(()=>{const rc=resumoCiclo(p);return rc.esperadas?`<div class="ciclo-box">
-        <div class="ciclo-h"><b>🔄 Pacote de ${fmtCurto(rc.inicio)} a ${fmtCurto(rc.fim)}</b><span>renova quando pagar</span></div>
+        <div class="ciclo-h"><b>🔄 Pacote de ${fmtCurto(rc.inicio)} a ${fmtCurto(rc.fim)}</b><span>renova dia ${rc.dia}</span></div>
         <div class="ciclo-n"><span><b>${rc.vindas}</b>de ${rc.esperadas} vindas</span>${rc.faltamNoPacote?`<span class="r"><b>${rc.faltamNoPacote}</b>${rc.faltamNoPacote===1?'dia pra fechar o pacote':'dias pra fechar o pacote'}</span>`:''}${rc.aMais?`<span class="m"><b>${rc.aMais}</b>${rc.aMais===1?'dia a mais':'dias a mais'} · ${brl(rc.valorAMais)}</span>`:''}${!rc.faltamNoPacote&&!rc.aMais?`<span class="v"><b>✓</b>pacote fechadinho</span>`:''}</div>
       </div>`:''})()}
       <table class="fat fat-cc">
@@ -10061,6 +10075,13 @@ function abrirCobrancaCreche(id,ym){
         <div class="campo"><label for="cc-zap">Sai pelo</label><select id="cc-zap">${opsZap}</select></div>
       </div>
       ${pode('descontos')?campoDesconto('cc-desc',(p.cobrancas[ym]||{}).desconto||p.descontoFixo,resumoMes(p,ym).bruto):''}
+      <div class="desc-box" style="margin-top:10px">
+        <div class="desc-h"><b>✏️ Valor a cobrar</b><span id="cc-val-res">${resumoMes(p,ym).editado!=null?'editado · calculado '+brl(resumoMes(p,ym).calculado):'calculado pelo sistema'}</span></div>
+        <div class="desc-linha">
+          <input id="cc-val" type="number" min="0" step="0.01" value="${resumoMes(p,ym).total}" aria-label="Valor a cobrar">
+          <button type="button" class="btn cinza" id="cc-val-volta" ${resumoMes(p,ym).editado!=null?'':'hidden'}>Voltar ao calculado</button>
+        </div>
+      </div>
       <div class="campo" style="margin-top:12px"><label for="cc-msg">Mensagem de cobrança (já vai com o PIX)</label><textarea id="cc-msg" style="min-height:150px">${msgCobrancaCreche(p,ym)}</textarea></div>
       <div class="etapas">
         ${p.telefone?`<button class="btn zap" id="cc-zapbtn">${ICO_ZAP} Enviar cobrança no WhatsApp ${cob.enviada?'✓':''}</button>`:`<div class="nota" style="color:var(--vermelho-txt)">Tutor sem WhatsApp cadastrado.</div>`}
@@ -10071,8 +10092,17 @@ function abrirCobrancaCreche(id,ym){
   </div>`;
   lock();
   const salvarCob=()=>{p.cobrancas[ym]=Object.assign(p.cobrancas[ym]||{},{pixId:+$('#cc-pix').value,zapId:+$('#cc-zap').value})};
-  if(pode('descontos'))ligarDesconto('cc-desc',resumoMes(p,ym).bruto,d=>{p.cobrancas[ym]=Object.assign(p.cobrancas[ym]||{},{desconto:d});salvar();const nt=itensCreche(p,ym);$('#cc-msg').value=msgCobrancaCreche(p,ym);const tot=$('.modal.fatura tr.tot td.r');if(tot)tot.textContent=brl(nt.total)});
+  if(pode('descontos'))ligarDesconto('cc-desc',resumoMes(p,ym).bruto,d=>{p.cobrancas[ym]=Object.assign(p.cobrancas[ym]||{},{desconto:d});salvar();const nt=itensCreche(p,ym);{const _v=$('#cc-val');if(_v&&nt.m.editado==null)_v.value=nt.total;}$('#cc-msg').value=msgCobrancaCreche(p,ym);const tot=$('.modal.fatura tr.tot td.r');if(tot)tot.textContent=brl(nt.total)});
   $('#cc-pix').onchange=()=>{salvarCob();$('#cc-msg').value=msgCobrancaCreche(p,ym)};
+  /* valor editado na mao: salva no mes e atualiza total e mensagem */
+  const atuValor=()=>{const m=resumoMes(p,ym);const tot=$('.modal.fatura tr.tot td.r');if(tot)tot.textContent=brl(m.total);
+    $('#cc-msg').value=msgCobrancaCreche(p,ym);
+    $('#cc-val-res').textContent=m.editado!=null?'editado · calculado '+brl(m.calculado):'calculado pelo sistema';
+    $('#cc-val-volta').hidden=m.editado==null};
+  $('#cc-val').addEventListener('input',()=>{const v=$('#cc-val').value;const c=p.cobrancas[ym]=p.cobrancas[ym]||{};
+    if(v===''){delete c.valorEditado}else{const n=Math.round(Math.max(0,parseFloat(v)||0)*100)/100;if(n===resumoMes(p,ym).calculado)delete c.valorEditado;else c.valorEditado=n}
+    salvar();atuValor()});
+  $('#cc-val-volta').onclick=()=>{delete (p.cobrancas[ym]||{}).valorEditado;salvar();$('#cc-val').value=resumoMes(p,ym).total;atuValor()};
   const bl=$('#cc-lembrar');if(bl)bl.onclick=()=>{salvarCob();fecharModal();lembrarAtraso(p.id,ym)};
   const bz=$('#cc-zapbtn');if(bz)bz.onclick=()=>{salvarCob();p.cobrancas[ym].enviada=HOJE;render();enviarEscolhendo(p,$('#cc-msg').value,{tipo:'cobranca',pet:p.nome,petId:p.id,via:zapDe(+$('#cc-zap').value).nome,tel:p.telefone},'cobranca');bz.innerHTML=`${ICO_ZAP} Enviar cobrança no WhatsApp ✓`;toast(p,'Cobrança aberta no WhatsApp 💬','A mensagem também foi copiada — se precisar, é só colar.',true)};
   const bs=$('#cc-sim');if(bs)bs.onclick=()=>{salvarCob();p.pagamentos[ym]=true;p.pagamentos[ym+'_em']=HOJE;
@@ -10459,8 +10489,8 @@ function quedaFrequencia(p){
   if(base>=2&&atual<=base*0.5)return {base,atual};return null;
 }
 function renovacao(p){
-  const m=resumoMes(p);const meta=m.meta;const hoje=new Date();const dia=p.pagamentoDia||10;
-  let prox=new Date(hoje.getFullYear(),hoje.getMonth(),dia);if(prox<=hoje)prox=new Date(hoje.getFullYear(),hoje.getMonth()+1,dia);
+  const m=resumoMes(p);const meta=m.meta;const hoje=new Date();
+  const prox=new Date(dAddS(cicloDe(p).fim,1)+'T00:00:00');   // renova no dia do plano
   const emDias=Math.round((prox-new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()))/86400000);
   const restam=meta?Math.max(0,meta-m.vindas):null;
   return {meta,vindas:m.vindas,restam,emDias,data:isoLocal(prox),acabando:meta?(restam<=3||(emDias<=3&&!p.pagamentos[MES])):false};
