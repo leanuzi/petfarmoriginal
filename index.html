@@ -2734,6 +2734,52 @@ h1,h2,h3,h4,.sec-head h2,.balao h1{font-family:var(--display);letter-spacing:-.0
   .un-badge{display:none!important}
 }
 </style>
+<style id="v32-anim">
+/* ===== mais vida: transicoes, toques e comemoracoes ===== */
+@media (prefers-reduced-motion:no-preference){
+  /* troca de tela: entra subindo de leve */
+  .pf-entra{animation:pf-view .42s cubic-bezier(.22,1,.36,1) both}
+  @keyframes pf-view{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  /* menu e barra de baixo: o item escolhido "pula" */
+  .tabbar button.on .ic-b,.lateral .nav button.on{animation:pf-pula .45s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes pf-pula{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:none}}
+  .subabas button.on,.cb-abas button.on,.pf21 .pf-abas button.on,.cfg21 .cfg-menu button.on{animation:pf-pula .35s cubic-bezier(.34,1.56,.64,1)}
+  /* cartoes levantam no mouse (so no computador) */
+  @media (hover:hover) and (pointer:fine){
+    .card,.cob-i,.serv,.in-box{transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
+    .card:hover,.cob-i:hover{transform:translateY(-3px)}
+    .card:hover .foto img,.card:hover .foto svg{transform:scale(1.06) rotate(-2deg)}
+    .card .foto img,.card .foto svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+  }
+  /* mascote do topo: abana quando passa o mouse ou toca */
+  .hero .mascote.ilus3d{cursor:pointer}
+  .hero .mascote.ilus3d:hover img,.hero .mascote.ilus3d.abana img{animation:pf-abana .9s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes pf-abana{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) scale(1.03)}40%{transform:rotate(5deg) scale(1.04)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+  /* balao do topo entra depois do mascote */
+  .hero .balao{animation:pf-balao .55s cubic-bezier(.34,1.56,.64,1) .12s both}
+  @keyframes pf-balao{from{opacity:0;transform:scale(.88) translateX(-8px)}to{opacity:1;transform:none}}
+  /* sininho balanca quando tem aviso */
+  #btn-notif.tem svg{animation:pf-sino 1.2s ease-in-out 1.2s 2;transform-origin:50% 10%}
+  @keyframes pf-sino{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}75%{transform:rotate(2deg)}}
+  /* botao Nova acao com brilho passando */
+  #fab{position:relative;overflow:hidden}
+  #fab::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:pf-luz 4.5s ease-in-out 2s infinite}
+  @keyframes pf-luz{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+  /* avisos entram com mola */
+  .toast{animation:pf-toast .5s cubic-bezier(.34,1.56,.64,1) both}
+  @keyframes pf-toast{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+  /* cartao que acabou de ser marcado */
+  .card.pf-marcou{animation:pf-marcou .6s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes pf-marcou{0%{transform:scale(.96)}50%{transform:scale(1.03)}100%{transform:none}}
+  /* lista da lupa entra em cascata */
+  .bp-i{animation:pf-sobe .28s cubic-bezier(.22,1,.36,1) both}
+  .bp-i:nth-child(2){animation-delay:.02s}.bp-i:nth-child(3){animation-delay:.04s}.bp-i:nth-child(4){animation-delay:.06s}.bp-i:nth-child(n+5){animation-delay:.08s}
+}
+/* particulas da comemoracao */
+.pf-part{position:fixed;z-index:200;pointer-events:none;width:10px;height:10px;border-radius:50%;will-change:transform,opacity}
+.pf-part.pata{width:16px;height:16px;border-radius:0;background:none!important}
+.pf-part.pata svg{width:100%;height:100%}
+</style>
 </head>
 <body>
 
@@ -13136,6 +13182,45 @@ window.addEventListener('load',()=>{
   const orig=window.abrirConfig;
   if(typeof orig==='function')window.abrirConfig=function(){const r=orig.apply(this,arguments);try{monta()}catch(e){console.warn(e)}return r};
   const bc=document.getElementById('btn-cfg');if(bc)bc.onclick=()=>window.abrirConfig();
+})();
+</script>
+<script id="v32-anim-js">
+(function(){
+  const calmo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CORES=['#FFC857','#2F8A62','#E8735F','#7FC3A0','#F4D58D','#13302A'];
+  /* estouro de bolinhas e patinhas saindo de um ponto da tela */
+  window.pfFesta=function(x,y,n){
+    if(calmo())return;n=n||18;
+    for(let i=0;i<n;i++){
+      const e=document.createElement('i');const pata=i%4===0;
+      e.className='pf-part'+(pata?' pata':'');
+      if(pata)e.innerHTML='<svg viewBox="0 0 24 24"><g fill="'+CORES[i%CORES.length]+'"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5.6" cy="10" r="2"/><circle cx="9.4" cy="6" r="2"/><circle cx="14.6" cy="6" r="2"/><circle cx="18.4" cy="10" r="2"/></g></svg>';
+      else e.style.background=CORES[i%CORES.length];
+      e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);
+      const ang=Math.random()*Math.PI*2,dist=60+Math.random()*90,dx=Math.cos(ang)*dist,dy=Math.sin(ang)*dist-40;
+      e.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1) rotate(${Math.random()*360}deg)`,opacity:1,offset:.6},{transform:`translate(calc(-50% + ${dx*1.15}px),calc(-50% + ${dy+70}px)) scale(.7)`,opacity:0}],{duration:900+Math.random()*400,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>e.remove();
+    }
+  };
+  const centro=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+  let ultimoToque=null;
+  document.addEventListener('pointerdown',e=>{ultimoToque=e.target},true);
+  /* troca de tela anima */
+  const tA=window.trocarAba;
+  if(typeof tA==='function')window.trocarAba=function(v){const r=tA.apply(this,arguments);
+    try{if(!calmo()){const el=document.getElementById('view-'+v)||document.querySelector('.view:not(.hidden)');if(el){el.classList.remove('pf-entra');void el.offsetWidth;el.classList.add('pf-entra')}}}catch(e){}return r};
+  /* presenca marcada: festa no botao e o cartao pula */
+  const mc=window.marcar;
+  if(typeof mc==='function')window.marcar=function(p,status){const r=mc.apply(this,arguments);
+    try{if(status==='presente'){const alvo=(ultimoToque&&ultimoToque.closest&&ultimoToque.closest('button'))||document.querySelector('#md');if(alvo){const [x,y]=centro(alvo);pfFesta(x,y,16)}
+      setTimeout(()=>{const c=[...document.querySelectorAll('.card')].find(k=>k.textContent.includes(p.nome));if(c){c.classList.remove('pf-marcou');void c.offsetWidth;c.classList.add('pf-marcou')}},60)}}catch(e){}return r};
+  /* pagamento recebido: festa */
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('#cc-sim,[data-pago],.btn-pago');if(b){const [x,y]=centro(b);pfFesta(x,y,24)}
+    const m=e.target.closest('.hero .mascote.ilus3d');if(m){m.classList.remove('abana');void m.offsetWidth;m.classList.add('abana');const [x,y]=centro(m);pfFesta(x,y-40,8)}
+  },true);
+  /* sininho balanca se tiver aviso */
+  const sino=()=>{const b=document.getElementById('btn-notif'),n=document.getElementById('notif-badge');if(b&&n)b.classList.toggle('tem',!!(+n.textContent)&&!n.classList.contains('hidden'))};
+  setTimeout(sino,800);
 })();
 </script>
 </body>
