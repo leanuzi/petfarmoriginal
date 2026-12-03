@@ -2316,6 +2316,66 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 /* nada de borda tracejada: estado vazio vira faixa suave */
 .mais,.in-box .mais{border:0!important;background:color-mix(in srgb,var(--bege-claro) 75%,transparent)!important;border-radius:12px}
 </style>
+<style id="v2">
+/* ================= PET FARM v2 =================
+   mesmas cores; estrutura de app: barra lateral, fundo limpo,
+   titulos sobrios, numeros com hierarquia */
+body{background-image:none!important;background-color:var(--creme,#FFF9EF)}
+.deco,.nuvem,[class*="nuvem"]{display:none!important}
+/* titulos de secao: figurinha pequena, texto firme */
+.sec-head{margin:32px 0 14px}
+.sec-head h2{font-size:24px;gap:10px;letter-spacing:-.02em}
+.sec-head h2 .st,.sec-head>.st,.sec-head img.st{width:30px!important;height:30px!important}
+.sec-head .sub{font-size:13px;font-weight:600;opacity:.8}
+.sec-head .add,.sec-head .iniciar,.sec-head .ghost{border-radius:12px;padding:10px 16px;box-shadow:var(--sh-1)}
+/* barra lateral no computador (o nav e o logo sao movidos pra <aside class="lateral">) */
+.lateral{display:none}
+@media (min-width:1200px){
+  body.com-lateral{padding-left:248px}
+  .lateral{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:248px;z-index:60;padding:20px 14px 24px;
+    background:color-mix(in srgb,var(--bege-claro) 55%,var(--creme));box-shadow:inset -1px 0 0 color-mix(in srgb,var(--bege) 70%,transparent);overflow-y:auto}
+  .lateral .logo{margin:0 6px 22px}
+  .lateral .nav{flex-direction:column;align-items:stretch;gap:2px;margin:0;padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+  .lateral .nav button{text-align:left;justify-content:flex-start;padding:10px 12px;border-radius:10px;font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:none}
+  .lateral .nav button::before{content:"";width:6px;height:6px;border-radius:50%;background:transparent;flex:none}
+  .lateral .nav button.on{background:var(--branco,#fff);box-shadow:var(--sh-1)}
+  .lateral .nav button.on::before{background:var(--amarelo-forte)}
+  .lateral .nav button:not(.on):hover{background:color-mix(in srgb,var(--amarelo) 18%,transparent)}
+}
+/* indicadores: rotulo pequeno em cima, numero grande embaixo, alinhados a esquerda */
+.kpis>div,.kpi,.fin-kpis>div,.cob-kpis>div{text-align:left!important;align-items:flex-start!important;padding:16px 18px!important;border-radius:18px!important}
+/* listas: linhas limpas */
+.cob-i,.fat tr{transition:background-color .15s}
+/* cartoes de pet */
+.card{border-radius:22px}
+.card h3{text-transform:none;letter-spacing:-.01em;font-size:20px}
+
+.lateral .nav{justify-content:flex-start!important}
+/* indicadores v2: rotulo em cima, numero embaixo, alinhado a esquerda */
+.stat{display:flex!important;flex-direction:column-reverse;align-items:flex-start!important;justify-content:flex-end;text-align:left!important;gap:6px;padding:16px 18px!important;border-radius:18px!important;
+  background:var(--branco,#fff)!important;border:1px solid color-mix(in srgb,var(--bege) 60%,transparent)!important;box-shadow:var(--sh-1)!important;position:relative;overflow:hidden}
+.stat span{font-size:11.5px!important;letter-spacing:.07em;opacity:.75}
+.stat b{font-size:clamp(18px,1.7vw,26px)!important;white-space:nowrap;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.stat::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:currentColor;opacity:.0}
+.stat.ag::after{opacity:1;background:var(--amarelo)}.stat.pr::after{opacity:1;background:var(--verde)}.stat.fa::after{opacity:1;background:var(--vermelho)}
+/* entrada: sobe e aparece em sequencia */
+@keyframes pf-sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.stat,.card,.cob-i,.serv,.in-box{animation:pf-sobe .5s cubic-bezier(.22,1,.36,1) both}
+.stat:nth-child(2),.card:nth-child(2),.cob-i:nth-child(2),.serv:nth-child(2){animation-delay:.05s}
+.stat:nth-child(3),.card:nth-child(3),.cob-i:nth-child(3),.serv:nth-child(3){animation-delay:.1s}
+.stat:nth-child(4),.card:nth-child(4),.cob-i:nth-child(4),.serv:nth-child(4){animation-delay:.15s}
+.stat:nth-child(5),.card:nth-child(5),.cob-i:nth-child(5){animation-delay:.2s}
+.stat:nth-child(n+6),.card:nth-child(n+6),.cob-i:nth-child(n+6){animation-delay:.25s}
+/* graficos: barras crescem */
+.barra{height:10px!important;border-radius:99px!important;background:color-mix(in srgb,var(--bege) 45%,transparent)!important;overflow:hidden}
+.barra i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:pf-barra .9s cubic-bezier(.22,1,.36,1) .15s both}
+.barras i{transform-origin:bottom;animation:pf-coluna .8s cubic-bezier(.22,1,.36,1) both}
+.barras>div:nth-child(2) i{animation-delay:.04s}.barras>div:nth-child(3) i{animation-delay:.08s}.barras>div:nth-child(4) i{animation-delay:.12s}
+.barras>div:nth-child(5) i{animation-delay:.16s}.barras>div:nth-child(6) i{animation-delay:.2s}.barras>div:nth-child(n+7) i{animation-delay:.24s}
+@keyframes pf-barra{from{transform:scaleX(0)}to{transform:none}}
+@keyframes pf-coluna{from{transform:scaleY(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.stat,.card,.cob-i,.serv,.in-box,.barra i,.barras i{animation:none!important}}
+</style>
 </head>
 <body>
 
@@ -12469,6 +12529,41 @@ window.addEventListener('load',()=>{
   let t;const mo=new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>limpa(document),30)});
   function go(){limpa(document);mo.observe(document.body,{childList:true,subtree:true})}
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
+})();
+</script>
+<script id="v2-lateral">
+(function(){
+  const mq=matchMedia('(min-width:1200px)');let aside;
+  function aplica(){
+    const nav=document.getElementById('nav'),logo=document.querySelector('.topbar .logo, .lateral .logo'),topo=document.querySelector('.topbar .in');
+    if(!nav||!logo||!topo)return;
+    if(!aside){aside=document.createElement('aside');aside.className='lateral';aside.setAttribute('aria-label','Menu');document.body.prepend(aside)}
+    if(mq.matches){aside.append(logo,nav);document.body.classList.add('com-lateral')}
+    else{topo.prepend(logo);logo.after(nav);document.body.classList.remove('com-lateral')}
+  }
+  mq.addEventListener('change',aplica);
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',aplica):aplica();
+})();
+</script>
+<script id="v2-numeros">
+/* numeros dos indicadores contam ate o valor quando aparecem */
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  function anima(b){
+    if(b.dataset.anim==='1')return;
+    const txt=b.textContent;if(b.dataset.final===txt)return;
+    b.dataset.final=txt;
+    const m=txt.match(/^(\D*?)(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)([\s\S]*)$/);if(!m)return;
+    const pre=m[1],num=m[2],pos=m[3],dec=(num.split(',')[1]||'').length;
+    const alvo=parseFloat(num.replace(/\./g,'').replace(',','.'));if(!alvo)return;
+    const fmt=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+    b.dataset.anim='1';const t0=performance.now(),dur=750;
+    (function passo(t){const p=Math.min(1,Math.max(0,(t-t0)/dur)),e=1-Math.pow(1-p,3);
+      b.textContent=p<1?pre+fmt(alvo*e)+pos:txt;
+      if(p<1)requestAnimationFrame(passo);else b.dataset.anim=''})(t0);
+  }
+  let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>document.querySelectorAll('.stat b').forEach(b=>{if(b.offsetParent)anima(b)}),20)})
+    .observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 </body>
