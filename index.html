@@ -2306,7 +2306,8 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .overlay>.modal{animation:pf-sheet .34s cubic-bezier(.22,1,.36,1);box-shadow:var(--sh-3);border-radius:28px}
 @keyframes pf-scrim{from{opacity:0}to{opacity:1}}
 @keyframes pf-sheet{from{opacity:0;transform:scale(.96) translateY(8px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-@media (max-width:640px){.overlay{padding:0;align-items:end}.overlay>.modal{border-radius:24px 24px 0 0;width:100%;max-width:none;animation-name:pf-sheet-up}}
+/* celular: janela sobe de baixo, mas comeca no topo quando e mais alta que a tela (antes cortava o comeco) */
+@media (max-width:640px){.overlay{padding:0;align-items:start!important;align-content:start}.overlay>.modal{margin-top:auto;border-radius:24px 24px 0 0;width:100%;max-width:none;animation-name:pf-sheet-up;max-height:none}}
 @keyframes pf-sheet-up{from{transform:translateY(100%)}to{transform:none}}
 .modal .fechar{box-shadow:var(--sh-1);border-color:transparent;background:color-mix(in srgb,var(--bege-claro) 80%,transparent)}
 /* numeros alinhados */
@@ -2704,6 +2705,34 @@ h1,h2,h3,h4,.sec-head h2,.balao h1{font-family:var(--display);letter-spacing:-.0
 .cob-i{border-left-width:3px!important}
 .hsec h3,.in-box h3{font-family:var(--display);letter-spacing:-.02em}
 .chips-f button,.filtros button{border-radius:999px}
+</style>
+<style id="v31-mobile">
+/* ===== ajustes do celular ===== */
+@media (max-width:760px){
+  .topbar .in{gap:8px}
+  .topbar .right{gap:6px;flex:1;justify-content:flex-end;min-width:0}
+  .topbar .right>*{flex:none}
+  .topbar .logo small{display:none}
+  .topbar .logo b{font-size:20px}
+  #btn-instalar{display:none!important}
+  .un-badge{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 10px!important;height:36px;font-size:13px!important}
+  .topbar .iconbtn,.busca-btn{width:38px!important;height:38px!important;min-width:38px!important;padding:0!important}
+  #eu{width:38px!important;height:38px!important;min-width:38px;flex:none!important}
+  .chips{padding:4px 2px!important;scroll-padding-left:2px}
+  .pf21 .pf-main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  .overlay>.modal{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .pf21 .pf-lado{padding-top:20px}
+  .pf21 .fechar{position:sticky;top:10px;margin:10px 10px -46px auto;grid-column:1/-1;justify-self:end}
+  .hero .balao h1{font-size:22px!important}
+  .busca-btn kbd,.busca-btn span{display:none}
+}
+@media (max-width:440px){
+  .topbar .logo>div{display:none}
+}
+@media (max-width:820px){.cfg21 .cfg-menu{padding-right:56px!important}}
+@media (max-width:380px){
+  .un-badge{display:none!important}
+}
 </style>
 </head>
 <body>
