@@ -2964,6 +2964,16 @@ h1,h2,h3,h4,.sec-head h2,.balao h1{font-family:var(--display);letter-spacing:-.0
 #view-cobranca.cb-todos .hsec[data-cbsec]:has(ul:empty),#view-cobranca.cb-todos .hsec[data-cbsec]:has(.vazio:only-child){display:none}
 .campo.pisca{animation:pf-pisca 1.2s ease 2}
 @keyframes pf-pisca{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 4px rgba(242,179,61,.55);border-radius:14px}}
+
+.fer-precos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fer-pq{border-radius:18px;padding:12px 14px 10px;border:1.5px solid #F2B33D;background:linear-gradient(135deg,#FFF8E6,#FFF0EC)}
+.fer-pq.aluno{border-color:var(--marca,#1F6B4F);background:linear-gradient(135deg,#EEF7F2,#FFF8E6)}
+.fer-pq-t{font-family:var(--display);font-weight:700;font-size:15px;margin-bottom:8px;color:var(--marrom-escuro)}
+.fer-pq-t small{display:block;font-family:var(--body);font-size:11px;font-weight:700;color:var(--texto-2)}
+.fer-pq .precos-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important}
+.fer-pq-n{display:block;font-size:11.5px;font-weight:600;color:var(--texto-2);margin-top:6px}
+.fer-tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#fff;font-size:11px;color:var(--marca,#1F6B4F)}
+@media (max-width:640px){.fer-precos{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -9410,7 +9420,7 @@ function abrirReserva(id,diaSugerido){
         const ja=document.activeElement&&document.activeElement.id==='r-ferval';
         if(!ja)fx.innerHTML=`<div class="fer-t">🎄 Essa estadia pega ${fers.length} ${fers.length===1?'dia':'dias'} de véspera/feriado</div>
           <div class="fer-d">${fers.map(x=>`<span>${fmtCurto(x.iso)}</span>`).join('')}</div>
-          <label class="fer-v"><span>Diária de feriado nessa reserva</span><span class="fer-in">R$ <input id="r-ferval" type="number" min="0" step="5" value="${atual}" data-padrao="${padrao}"></span></label>
+          <label class="fer-v"><span>Diária de feriado nessa reserva${hospede(tmp).aluno?' <b class="fer-tag">🎓 valor de aluno</b>':' <b class="fer-tag">🧳 visitante</b>'}</span><span class="fer-in">R$ <input id="r-ferval" type="number" min="0" step="5" value="${atual}" data-padrao="${padrao}"></span></label>
           <small>Padrão da tabela: ${brl(padrao)} por dia${petsDaReserva(tmp)>1?' (todos os aumigos)':''}. Mude aqui se combinou outro valor.</small>`;
         fx.classList.remove('hidden')}}
   };
@@ -11724,7 +11734,13 @@ function abrirPrecos(){
     <div class="precos-grid"><label><span>Visitante · até 10 kg</span><input type="number" min="0" id="pr-h1" value="${HOTEL.pequeno}"></label><label><span>Visitante · acima de 10 kg</span><input type="number" min="0" id="pr-h2" value="${HOTEL.grande}"></label><label><span>Aluno da creche</span><input type="number" min="0" id="pr-h3" value="${HOTEL.aluno}"></label><label><span>Sinal na reserva (%)</span><input type="number" min="0" max="100" id="pr-h4" value="${Math.round(HOTEL.sinal*100)}"></label></div>
     <div class="cfg-h">🎄 Hotel · véspera e feriado <span style="font-size:11px;font-weight:700;color:var(--texto-2)">diária diferente nesses dias</span></div>
     <div class="campo"><label for="pr-ferdias">Dias de véspera e feriado <small style="font-weight:700;color:var(--texto-2)">· separados por vírgula, no formato dia/mês</small></label><input id="pr-ferdias" value="${FERIADOS_HOTEL.map(fmtFeriado).join(', ')}" placeholder="24/12, 25/12, 30/12, 31/12, 01/01"></div>
-    <div class="precos-grid"><label><span>Visitante · até 10 kg (feriado)</span><input type="number" min="0" id="pr-f1" value="${HOTEL.ferPequeno}"></label><label><span>Visitante · acima de 10 kg (feriado)</span><input type="number" min="0" id="pr-f2" value="${HOTEL.ferGrande}"></label><label><span>Aluno da creche (feriado)</span><input type="number" min="0" id="pr-f3" value="${HOTEL.ferAluno}"></label></div>
+    <div class="fer-precos">
+      <div class="fer-pq visit"><div class="fer-pq-t">🧳 Visitante do hotel <small>véspera e feriado</small></div>
+        <div class="precos-grid"><label><span>Até 10 kg</span><input type="number" min="0" id="pr-f1" value="${HOTEL.ferPequeno}"></label><label><span>Acima de 10 kg</span><input type="number" min="0" id="pr-f2" value="${HOTEL.ferGrande}"></label></div></div>
+      <div class="fer-pq aluno"><div class="fer-pq-t">🎓 Aluno da creche <small>véspera e feriado · valor de aluno</small></div>
+        <div class="precos-grid"><label><span>Diária do aluno</span><input type="number" min="0" id="pr-f3" value="${HOTEL.ferAluno}"></label></div>
+        <small class="fer-pq-n">Normal: ${brl(HOTEL.aluno)} · no feriado o aluno paga esse valor</small></div>
+    </div>
     <div class="cfg-h">🚐 Transporte · cidades (por dia) <button class="btn-mini" id="pr-addcidade" type="button">＋ Nova cidade</button></div>
     <div class="cfg-lista" id="pr-cidades">${Object.entries(TRANSPORTE).filter(([k])=>k!==''&&k!==DIFERENCIADO).map(([k,v])=>{
       const uso=usoDaCidade(k);
