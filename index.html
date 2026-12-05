@@ -2945,6 +2945,36 @@ h1,h2,h3,h4,.sec-head h2,.balao h1{font-family:var(--display);letter-spacing:-.0
 .hcal .hd.blank{background:transparent!important;border:0!important;box-shadow:none!important}
 #view-hotel .hsec .grid:empty::after{content:"Ninguém por aqui agora";display:block;padding:14px;border-radius:16px;background:rgba(19,48,42,.04);color:var(--texto-2);font-weight:600;font-size:13px}
 </style>
+<style id="v5-feriado">
+/* ===== vesperas e feriados de fim de ano ===== */
+.fer-aviso{margin-top:14px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#FFF4DA,#FDE9E5);border:1.5px solid #F2B33D;box-shadow:0 1px 2px rgba(19,48,42,.06),0 8px 20px -10px rgba(224,158,18,.5);animation:pf-sobe .4s cubic-bezier(.22,1,.36,1)}
+.fer-aviso .fer-t{font-family:var(--display);font-weight:700;font-size:16px;color:#8A4B00}
+.fer-aviso .fer-d{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.fer-aviso .fer-d span{padding:4px 10px;border-radius:999px;background:#fff;font-weight:800;font-size:12.5px;color:#B1412D;box-shadow:0 1px 2px rgba(19,48,42,.1)}
+.fer-aviso .fer-v{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:13.5px;color:var(--marrom-escuro)}
+.fer-aviso .fer-in{display:flex;align-items:center;gap:6px;font-weight:800}
+.fer-aviso .fer-in input{width:110px;min-height:40px;border-radius:12px;border:1px solid #F2B33D;background:#fff;padding:6px 10px;font-weight:800;font-size:16px}
+.fer-aviso small{display:block;margin-top:6px;font-size:11.5px;color:var(--texto-2);font-weight:600}
+.fer-selo{display:inline-flex;align-items:center;gap:4px;margin:6px 0 0 6px;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#FFF4DA,#FDE9E5);border:1px solid #F2B33D;color:#8A4B00;font-size:11px;font-weight:800;white-space:normal}
+.hcal .hd.fer{position:relative}
+.hcal .hd.fer::before{content:"🎄";position:absolute;top:2px;left:4px;font-size:11px}
+.hcal .hd.fer .dn{color:#B1412D!important}
+.cb-fer{white-space:nowrap}
+#view-cobranca.cb-todos .hsec[data-cbsec]>h3{display:flex!important;margin-top:18px}
+#view-cobranca.cb-todos .hsec[data-cbsec]:has(ul:empty),#view-cobranca.cb-todos .hsec[data-cbsec]:has(.vazio:only-child){display:none}
+.campo.pisca{animation:pf-pisca 1.2s ease 2}
+@keyframes pf-pisca{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 4px rgba(242,179,61,.55);border-radius:14px}}
+
+.fer-precos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fer-pq{border-radius:18px;padding:12px 14px 10px;border:1.5px solid #F2B33D;background:linear-gradient(135deg,#FFF8E6,#FFF0EC)}
+.fer-pq.aluno{border-color:var(--marca,#1F6B4F);background:linear-gradient(135deg,#EEF7F2,#FFF8E6)}
+.fer-pq-t{font-family:var(--display);font-weight:700;font-size:15px;margin-bottom:8px;color:var(--marrom-escuro)}
+.fer-pq-t small{display:block;font-family:var(--body);font-size:11px;font-weight:700;color:var(--texto-2)}
+.fer-pq .precos-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important}
+.fer-pq-n{display:block;font-size:11.5px;font-weight:600;color:var(--texto-2);margin-top:6px}
+.fer-tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#fff;font-size:11px;color:var(--marca,#1F6B4F)}
+@media (max-width:640px){.fer-precos{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -3337,12 +3367,14 @@ h1,h2,h3,h4,.sec-head h2,.balao h1{font-family:var(--display);letter-spacing:-.0
     <div class="stats fi-kpis" id="cb-kpis"></div>
     <div class="cb-barra">
       <nav class="cb-abas" id="cb-abas" role="tablist">
+        <button data-cbaba="todos">Todos <span class="n" data-cbn="todos">0</span></button>
         <button data-cbaba="vencidos">Atrasados <span class="n" data-cbn="2">0</span></button>
         <button data-cbaba="hoje">Vence hoje <span class="n" data-cbn="0">0</span></button>
         <button data-cbaba="avencer">A vencer <span class="n" data-cbn="1">0</span></button>
         <button data-cbaba="pagos">Pagos <span class="n" data-cbn="3">0</span></button>
         <button data-cbaba="inad">Inadimplência</button>
       </nav>
+      <button type="button" class="btn-mini cinza cb-fer" id="cb-fer" title="Diária de véspera e feriado do hotel">🎄 Preços de fim de ano</button>
       <label class="cb-busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="cb-q" type="search" placeholder="Buscar nesta lista…" autocomplete="off"></label>
     </div>
     <section class="hsec" data-cbsec="hoje"><h3><svg class="st"><use href="#dog-poodle"/></svg> Vence hoje <span class="n" id="cb-n0">0</span></h3><ul class="cob-lista" id="cb-hoje"></ul></section>
@@ -8908,7 +8940,9 @@ function diariaValor(h){return h.aluno?HOTEL.aluno:(h.peso<=10?HOTEL.pequeno:HOT
 /* ---- tarifa de véspera e feriado: só Natal e Ano Novo ----
    24/12 e 25/12 (véspera e Natal), 31/12 e 01/01 (véspera e Ano Novo).
    O aluno da creche tem valor próprio nessas datas. */
-const FERIADOS_HOTEL=['12-24','12-25','12-31','01-01'];
+/* vesperas e feriados de fim de ano: diaria diferente. Da pra mudar em Precos. */
+let FERIADOS_HOTEL=['12-24','12-25','12-30','12-31','01-01'];
+const fmtFeriado=k=>k.slice(3)+'/'+k.slice(0,2);
 const ehFeriadoHotel=iso=>FERIADOS_HOTEL.indexOf(String(iso).slice(5))>=0;
 function valorDiaria(h,feriado){
   if(feriado)return h.aluno?HOTEL.ferAluno:(h.peso<=10?HOTEL.ferPequeno:HOTEL.ferGrande);
@@ -8966,6 +9000,8 @@ function caesComPorte(r){
   });
 }
 function diariaDaReserva(r,h,feriado){
+  /* diaria de feriado combinada so pra essa reserva (ja com todos os aumigos) */
+  if(feriado&&r.valorDiariaFer!=null&&r.valorDiariaFer!=='')return Math.max(0,+r.valorDiariaFer);
   if(r.valorDiaria!=null&&r.valorDiaria!=='')return Math.max(0,+r.valorDiaria);
   const dele=h&&h.p?+h.p.diariaHotel:0;
   if(h&&!h.aluno&&!(dele>0&&!feriado)){
@@ -9046,7 +9082,7 @@ function renderHotel(){
         <div class="c-info" style="min-width:0;flex:1">
           <h3>${h.nome} <span class="aluno ${h.aluno?'':'nao'}" style="font-family:var(--body);font-size:10px;vertical-align:middle">${h.aluno?'🎓 aluno':'visitante'}</span></h3>
           <div class="raca">${racaDe(h.raca).nome} · ${h.peso} kg · tutor ${h.tutor}</div>
-          <span class="pill ${r.status}"><span class="dot"></span>${pill}</span>
+          <span class="pill ${r.status}"><span class="dot"></span>${pill}</span>${(()=>{const fs=diariasDetalhe(r,h).filter(x=>x.feriado);return fs.length?`<span class="fer-selo" title="Diária de feriado nesses dias">🎄 ${fs.length===1?'1 dia de feriado':fs.length+' dias de feriado'} · ${fs.map(x=>fmtCurto(x.iso)).join(', ')}</span>`:''})()}
         </div>
       </div>
       <div class="h-datas">
@@ -9335,6 +9371,7 @@ function abrirReserva(id,diaSugerido){
       <label class="check" style="justify-content:flex-start"><input type="checkbox" id="r-valor-chk" ${(r.valorDiaria!=null&&r.valorDiaria!=='')?'checked':''}> 💰 Mudar o valor da diária</label>
       <div class="campo ${(r.valorDiaria!=null&&r.valorDiaria!=='')?'':'hidden'}" id="r-valor-box"><label for="r-valor">Valor combinado da diária (R$) <small style="font-weight:700;color:var(--texto-2)">· vale pra estadia toda, já com todos os aumigos</small></label><input id="r-valor" type="number" min="0" step="5" value="${r.valorDiaria!=null?r.valorDiaria:''}" placeholder="Ex.: 150"></div>
       <label class="check" style="justify-content:flex-start"><input type="checkbox" id="r-sinal" ${r.sinalPago?'checked':''}> 💳 Sinal de 30% já foi pago</label>
+      <div class="fer-aviso hidden" id="r-fer"></div>
       <div class="conta" id="r-prev" style="margin-top:14px"></div>
       <button class="btn primario" id="r-ok" style="margin-top:6px">${st('check')} ${id?'Salvar reserva':'Confirmar reserva'}</button>
     </div>
@@ -9374,6 +9411,18 @@ function abrirReserva(id,diaSugerido){
     let c;
     try{c=contaHotel(tmp)}finally{if(pp){const ant=JSON.parse(guarda);Object.keys(pp).forEach(k=>delete pp[k]);Object.assign(pp,ant)}}
     $('#r-prev').innerHTML=`<div class="l"><span>${c.resumoDiarias} ${c.manual||c.misto?'':'('+c.porteCurto+')'}</span><b>${brl(c.subtotal)}</b></div><div class="l"><span>Sinal 30% na reserva</span><b>${brl(c.sinal)}</b></div>`;
+    /* aviso bem visivel quando a estadia pega vespera ou feriado */
+    const fx=$('#r-fer');
+    if(fx){const fers=diariasDetalhe(tmp).filter(x=>x.feriado);
+      if(!fers.length){fx.classList.add('hidden');fx.innerHTML=''}
+      else{const padrao=(()=>{const t2=Object.assign({},tmp,{valorDiariaFer:null});return diariaDaReserva(t2,hospede(t2),true)})();
+        const atual=(tmp.valorDiariaFer!=null&&tmp.valorDiariaFer!=='')?+tmp.valorDiariaFer:padrao;
+        const ja=document.activeElement&&document.activeElement.id==='r-ferval';
+        if(!ja)fx.innerHTML=`<div class="fer-t">🎄 Essa estadia pega ${fers.length} ${fers.length===1?'dia':'dias'} de véspera/feriado</div>
+          <div class="fer-d">${fers.map(x=>`<span>${fmtCurto(x.iso)}</span>`).join('')}</div>
+          <label class="fer-v"><span>Diária de feriado nessa reserva${hospede(tmp).aluno?' <b class="fer-tag">🎓 valor de aluno</b>':' <b class="fer-tag">🧳 visitante</b>'}</span><span class="fer-in">R$ <input id="r-ferval" type="number" min="0" step="5" value="${atual}" data-padrao="${padrao}"></span></label>
+          <small>Padrão da tabela: ${brl(padrao)} por dia${petsDaReserva(tmp)>1?' (todos os aumigos)':''}. Mude aqui se combinou outro valor.</small>`;
+        fx.classList.remove('hidden')}}
   };
   const docsVis={};
   /* mostra uma caixinha por cachorro do cadastro; some quando so tem um */
@@ -9421,7 +9470,8 @@ function abrirReserva(id,diaSugerido){
     o.checkin=$('#r-in').value;o.checkout=$('#r-out').value;o.horaIn=$('#r-hin').value||'09:00';o.horaOut=$('#r-hout').value||'17:00';
     if(!o.checkin||!o.checkout||o.checkout<o.checkin){if(validar){$('#r-out').style.borderColor='var(--vermelho)'}return validar?null:o}
     o.transporteCidade=$('#r-transp').value;o.obs=$('#r-obs').value.trim();o.sinalPago=$('#r-sinal').checked;
-    if(($('#r-valor-chk')||{}).checked){const vv=parseFloat(($('#r-valor')||{value:''}).value);o.valorDiaria=isNaN(vv)?null:Math.max(0,vv)}else o.valorDiaria=null;o.pertences=pert.filter(x=>x.nome.trim()).map(x=>({...x,nome:x.nome.trim()}));
+    if(($('#r-valor-chk')||{}).checked){const vv=parseFloat(($('#r-valor')||{value:''}).value);o.valorDiaria=isNaN(vv)?null:Math.max(0,vv)}else o.valorDiaria=null;
+    {const fv=$('#r-ferval');if(fv){const n=parseFloat(fv.value),pd=+fv.dataset.padrao;o.valorDiariaFer=(isNaN(n)||Math.abs(n-pd)<0.005)?null:Math.max(0,n)}else if(r.valorDiariaFer!=null)o.valorDiariaFer=r.valorDiariaFer}o.pertences=pert.filter(x=>x.nome.trim()).map(x=>({...x,nome:x.nome.trim()}));
     return o;
   };
   /* busca do aluno: filtra as opcoes conforme voce digita, por nome do
@@ -9464,6 +9514,7 @@ function abrirReserva(id,diaSugerido){
   const chkVal=$('#r-valor-chk');
   if(chkVal)chkVal.onchange=()=>{$('#r-valor-box').classList.toggle('hidden',!chkVal.checked);if(chkVal.checked)$('#r-valor').focus();prev()};
   const inpVal=$('#r-valor');if(inpVal)inpVal.oninput=prev;
+  document.addEventListener('input',function ferIn(e){if(!document.getElementById('r-fer')){document.removeEventListener('input',ferIn);return}if(e.target.id==='r-ferval')prev()});
   /* um lugar so decide qual lista aparece e qual botao fica aceso */
   const escolherTipo=(qual)=>{
     const ehNovo = qual==='novo';
@@ -9828,7 +9879,7 @@ function renderHotelCal(){
      dois de jeitos diferentes e a primeira semana saia 22px fora de linha. */
   const cel=(x,col)=>{
     const pct=mp.cap?x.n/mp.cap:0;
-    const cls=['hd',x.n===0?'livre':pct>=1?'cheio':pct>=.6?'quase':'ok',x.iso===HOJE?'hoje':'',x.dow===0?'fds':''].join(' ');
+    const cls=['hd',x.n===0?'livre':pct>=1?'cheio':pct>=.6?'quase':'ok',x.iso===HOJE?'hoje':'',x.dow===0?'fds':'',ehFeriadoHotel(x.iso)?'fer':''].join(' ');
     return `<button class="${cls}"${col?` style="grid-column-start:${col}"`:''} data-hdia="${x.iso}" title="${x.n} ${x.n===1?'hóspede':'hóspedes'}${x.entram.length?' · '+x.entram.length+' chega':''}${x.saem.length?' · '+x.saem.length+' sai':''}">
       <span class="dn">${x.d}</span>
       <span class="qt">${x.n||0}</span>
@@ -9848,7 +9899,7 @@ function renderHotelCal(){
       <div class="stat fa"><b style="font-size:20px">${mp.cheios}</b><span>Dias lotados</span></div>
     </div>
     <div class="cal hcal">${['D','S','T','Q','Q','S','S'].map(d=>`<div class="dow">${d}</div>`).join('')}${mp.out.map((x,i)=>cel(x,i===0?primeiro+1:0)).join('')}</div>
-    <div class="legenda"><span><i style="background:var(--bege-claro)"></i>livre</span><span><i style="background:#DCEBD8"></i>com hóspedes</span><span><i style="background:var(--amarelo-claro)"></i>quase cheio</span><span><i style="background:var(--vermelho-borda)"></i>lotado</span><span><i class="pt-ent"></i>chega</span><span><i class="pt-sai"></i>sai</span><span>· toque num dia pra ver quem está</span></div>`;
+    <div class="legenda"><span><i style="background:var(--bege-claro)"></i>livre</span><span>🎄 véspera/feriado (diária diferente)</span><span><i style="background:#DCEBD8"></i>com hóspedes</span><span><i style="background:var(--amarelo-claro)"></i>quase cheio</span><span><i style="background:var(--vermelho-borda)"></i>lotado</span><span><i class="pt-ent"></i>chega</span><span><i class="pt-sai"></i>sai</span><span>· toque num dia pra ver quem está</span></div>`;
 }
 function abrirDiaHotel(iso){
   const todos=ocupacaoDia(iso);
@@ -11657,6 +11708,7 @@ function aplicarPrecos(){
   ['2x','3x','4x','5x','6x'].forEach(k=>{if(pr.planos&&pr.planos[k]!=null)PLANOS[k].preco=+pr.planos[k]});
   if(pr.avulso){if(pr.avulso.ate10!=null)AVULSO.ate10=+pr.avulso.ate10;if(pr.avulso.acima10!=null)AVULSO.acima10=+pr.avulso.acima10}
   if(pr.hotel){['pequeno','grande','aluno','ferPequeno','ferGrande','ferAluno'].forEach(k=>{if(pr.hotel[k]!=null)HOTEL[k]=+pr.hotel[k]});if(pr.hotel.sinal!=null)HOTEL.sinal=+pr.hotel.sinal/100}
+  if(Array.isArray(pr.feriados)&&pr.feriados.length)FERIADOS_HOTEL=pr.feriados.slice();
   if(pr.transporte){if(pr.transporte.camboriu!=null)TRANSPORTE.camboriu.preco=+pr.transporte.camboriu;if(pr.transporte.bc!=null)TRANSPORTE.bc.preco=+pr.transporte.bc}
 }
 function abrirPrecos(){
@@ -11680,8 +11732,15 @@ function abrirPrecos(){
     <div class="precos-grid"><label><span>Até 10 kg</span><input type="number" min="0" id="pr-a1" value="${AVULSO.ate10}"></label><label><span>Acima de 10 kg</span><input type="number" min="0" id="pr-a2" value="${AVULSO.acima10}"></label></div>
     <div class="cfg-h">🏡 Hotel (diária)</div>
     <div class="precos-grid"><label><span>Visitante · até 10 kg</span><input type="number" min="0" id="pr-h1" value="${HOTEL.pequeno}"></label><label><span>Visitante · acima de 10 kg</span><input type="number" min="0" id="pr-h2" value="${HOTEL.grande}"></label><label><span>Aluno da creche</span><input type="number" min="0" id="pr-h3" value="${HOTEL.aluno}"></label><label><span>Sinal na reserva (%)</span><input type="number" min="0" max="100" id="pr-h4" value="${Math.round(HOTEL.sinal*100)}"></label></div>
-    <div class="cfg-h">🎄 Hotel · véspera e feriado <span style="font-size:11px;font-weight:700;color:var(--texto-2)">vale em 24/12, 25/12, 31/12 e 01/01</span></div>
-    <div class="precos-grid"><label><span>Visitante · até 10 kg (feriado)</span><input type="number" min="0" id="pr-f1" value="${HOTEL.ferPequeno}"></label><label><span>Visitante · acima de 10 kg (feriado)</span><input type="number" min="0" id="pr-f2" value="${HOTEL.ferGrande}"></label><label><span>Aluno da creche (feriado)</span><input type="number" min="0" id="pr-f3" value="${HOTEL.ferAluno}"></label></div>
+    <div class="cfg-h">🎄 Hotel · véspera e feriado <span style="font-size:11px;font-weight:700;color:var(--texto-2)">diária diferente nesses dias</span></div>
+    <div class="campo"><label for="pr-ferdias">Dias de véspera e feriado <small style="font-weight:700;color:var(--texto-2)">· separados por vírgula, no formato dia/mês</small></label><input id="pr-ferdias" value="${FERIADOS_HOTEL.map(fmtFeriado).join(', ')}" placeholder="24/12, 25/12, 30/12, 31/12, 01/01"></div>
+    <div class="fer-precos">
+      <div class="fer-pq visit"><div class="fer-pq-t">🧳 Visitante do hotel <small>véspera e feriado</small></div>
+        <div class="precos-grid"><label><span>Até 10 kg</span><input type="number" min="0" id="pr-f1" value="${HOTEL.ferPequeno}"></label><label><span>Acima de 10 kg</span><input type="number" min="0" id="pr-f2" value="${HOTEL.ferGrande}"></label></div></div>
+      <div class="fer-pq aluno"><div class="fer-pq-t">🎓 Aluno da creche <small>véspera e feriado · valor de aluno</small></div>
+        <div class="precos-grid"><label><span>Diária do aluno</span><input type="number" min="0" id="pr-f3" value="${HOTEL.ferAluno}"></label></div>
+        <small class="fer-pq-n">Normal: ${brl(HOTEL.aluno)} · no feriado o aluno paga esse valor</small></div>
+    </div>
     <div class="cfg-h">🚐 Transporte · cidades (por dia) <button class="btn-mini" id="pr-addcidade" type="button">＋ Nova cidade</button></div>
     <div class="cfg-lista" id="pr-cidades">${Object.entries(TRANSPORTE).filter(([k])=>k!==''&&k!==DIFERENCIADO).map(([k,v])=>{
       const uso=usoDaCidade(k);
@@ -11720,7 +11779,9 @@ function abrirPrecos(){
   };
   $('#pr-ok').onclick=()=>{
     lerCatalogos();
-    cfg.precos={avulso:{ate10:+$('#pr-a1').value,acima10:+$('#pr-a2').value},hotel:{pequeno:+$('#pr-h1').value,grande:+$('#pr-h2').value,aluno:+$('#pr-h3').value,sinal:+$('#pr-h4').value,ferPequeno:+$('#pr-f1').value,ferGrande:+$('#pr-f2').value,ferAluno:+$('#pr-f3').value}};
+    cfg.precos={avulso:{ate10:+$('#pr-a1').value,acima10:+$('#pr-a2').value},hotel:{pequeno:+$('#pr-h1').value,grande:+$('#pr-h2').value,aluno:+$('#pr-h3').value,sinal:+$('#pr-h4').value,ferPequeno:+$('#pr-f1').value,ferGrande:+$('#pr-f2').value,ferAluno:+$('#pr-f3').value},
+      feriados:String(($('#pr-ferdias')||{}).value||'').split(/[,;\s]+/).map(x=>{const m=x.match(/^(\d{1,2})\/(\d{1,2})$/);return m?String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0'):null}).filter(Boolean)};
+    if(!cfg.precos.feriados.length)delete cfg.precos.feriados;
     aplicarPrecos();salvarCfg();fecharModal();render();toast(pets[0]||{raca:'golden'},'Preços salvos 💛','Já valem nas próximas faturas e reservas.',true);
   };
   $('#ov').addEventListener('click',e=>{
@@ -13290,10 +13351,11 @@ window.addEventListener('load',()=>{
   function aplica(){
     const v=document.getElementById('view-cobranca');if(!v)return;
     const n=i=>+((document.getElementById('cb-n'+i)||{}).textContent||0);
-    v.querySelectorAll('[data-cbn]').forEach(e=>{const k=n(e.dataset.cbn);e.textContent=k;if(k)e.removeAttribute('data-zero');else e.setAttribute('data-zero','')});
+    v.querySelectorAll('[data-cbn]').forEach(e=>{const k=e.dataset.cbn==='todos'?[0,1,2,3].reduce((a,i)=>a+n(i),0):n(e.dataset.cbn);e.textContent=k;if(k)e.removeAttribute('data-zero');else e.setAttribute('data-zero','')});
     if(!aba)aba=n(2)?'vencidos':n(0)?'hoje':'avencer';
     v.querySelectorAll('[data-cbaba]').forEach(b=>b.classList.toggle('on',b.dataset.cbaba===aba));
-    v.querySelectorAll('[data-cbsec]').forEach(sx=>sx.hidden=sx.dataset.cbsec!==aba);
+    v.querySelectorAll('[data-cbsec]').forEach(sx=>sx.hidden=aba!=='todos'&&sx.dataset.cbsec!==aba);
+    v.classList.toggle('cb-todos',aba==='todos');
     filtra();
   }
   function filtra(){
@@ -13303,7 +13365,8 @@ window.addEventListener('load',()=>{
   }
   const orig=window.renderCobranca;
   if(typeof orig==='function')window.renderCobranca=function(){const r=orig.apply(this,arguments);try{aplica()}catch(e){}return r};
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-cbaba]');if(b){aba=b.dataset.cbaba;aplica()}});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-cbaba]');if(b){aba=b.dataset.cbaba;aplica()}
+    if(e.target.closest('#cb-fer')){try{abrirPrecos();setTimeout(()=>{const x=document.getElementById('pr-ferdias');if(x){x.scrollIntoView({block:'center',behavior:'smooth'});x.closest('.campo').classList.add('pisca')}},250)}catch(err){console.warn(err)}}});
   document.addEventListener('input',e=>{if(e.target.id==='cb-q')filtra()});
   document.addEventListener('change',e=>{if(e.target.id==='cb-mes')aba=null});
 })();
