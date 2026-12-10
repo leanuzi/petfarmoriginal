@@ -6517,6 +6517,10 @@ function cicloDe(p,ref){
   const dias=Math.round((fim-ini)/86400000)+1;
   return {inicio:isoLocal(ini),fim:isoLocal(fim),dia:D,dias,chave:'c'+isoLocal(ini)};
 }
+/* o pacote que a fatura do mes fecha: o que TERMINA nesse mes (vespera do dia
+   de renovar). No dia que renova, a fatura ainda e do pacote que acabou ontem,
+   e nao do novo que comecou hoje com 0 vindas. */
+const cicloDaFatura=(p,ym)=>{ym=ym||MES;const D=diaRenova(p);return cicloDe(p,dAddS(ym+'-'+String(D).padStart(2,'0'),-1))};
 const cicloAnterior=(p,ref)=>cicloDe(p,dAddS(cicloDe(p,ref).inicio,-1));
 const noCiclo=(arr,c)=>(arr||[]).filter(d=>d>=c.inicio&&d<=c.fim).length;
 /* quanto o pacote dá no ciclo, quanto ele usou e quanto sobrou pra repor */
@@ -6545,7 +6549,7 @@ function resumoMes(p,ym=MES){
   const pl=PLANOS[p.plano];
   /* plano com pacote conta os dias usados no ciclo dele (do dia que renova
      ate a vespera do proximo), nao do dia 1 ao 30 do mes */
-  const _cic=(pl.vezes&&!temValorCombinado(p))?cicloDe(p,ym===MES?HOJE:(ym+'-'+pad(new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate()))):null;
+  const _cic=(pl.vezes&&!temValorCombinado(p))?cicloDaFatura(p,ym):null;
   const vindas=_cic?noCiclo(p.presencas,_cic):doMes(p.presencas,ym).length, faltas=_cic?noCiclo(p.faltas,_cic):doMes(p.faltas,ym).length;
   const meta=pl.vezes?pl.vezes*4:0; // ≈ 4 semanas
   const diaria=p.plano==='avulso'?(p.peso<=10?AVULSO.ate10:AVULSO.acima10):0;
@@ -9051,7 +9055,10 @@ function contaHotel(r){
     : n+' '+(n===1?'diária':'diárias')+' × '+brl(v))+porQtd;
   const abat=calcDesc(r.desconto,bruto), total=Math.max(0,bruto-abat);
   const sinal=Math.round(subtotal*HOTEL.sinal*100)/100;
-  return {h,n,v,tp,subtotal,transp,bruto,abatimento:abat,total,sinal,restante:Math.max(0,total-(r.sinalPago?sinal:0)),dias,nFeriado:nFer,vFeriado:vFer,resumoDiarias,qtd,manual,misto,porteTxt,porteCurto};
+  /* valor a cobrar editado na mao no check-out: vale no lugar do calculado */
+  const restanteCalc=Math.max(0,total-(r.sinalPago?sinal:0));
+  const editado=(r.valorCobrar!=null&&r.valorCobrar!=='')?Math.max(0,+r.valorCobrar):null;
+  return {h,n,v,tp,subtotal,transp,bruto,abatimento:abat,total,sinal,restanteCalc,editado,restante:editado!=null?editado:restanteCalc,dias,nFeriado:nFer,vFeriado:vFer,resumoDiarias,qtd,manual,misto,porteTxt,porteCurto};
 }
 const fmtData=d=>{const [y,m,dd]=d.split('-');return `${dd}/${m}`};
 function renderHotel(){
@@ -9739,9 +9746,10 @@ function abrirFatura(id,checkoutAgora,etapa){
   const podeJogarNaFatura=!!h.p;
   const tabela=`<table class="fat">
         <tr><th>Item</th><th class="r">Qtd</th><th class="r">Valor</th><th class="r">Total</th></tr>
-        <tr><td>Diária ${c.porteTxt}</td><td class="r">${c.n}</td><td class="r">${brl(c.v)}</td><td class="r">${brl(c.subtotal)}</td></tr>
+        <tr><td>${c.nFeriado?c.resumoDiarias:'Diária '+c.porteTxt}</td><td class="r">${c.n}</td><td class="r">${c.nFeriado?'—':brl(c.v)}</td><td class="r">${brl(c.subtotal)}</td></tr>
         ${c.abatimento?`<tr class="descto"><td>🏷 Desconto${r.desconto.motivo?' · '+r.desconto.motivo:''}${r.desconto.tipo==='%'?` (${r.desconto.valor}%)`:''}</td><td class="r"></td><td class="r"></td><td class="r">− ${brl(c.abatimento)}</td></tr>`:''}
         <tr class="desc"><td>Sinal 30% ${r.sinalPago?'(pago na reserva)':'(não pago)'}</td><td class="r"></td><td class="r"></td><td class="r">${r.sinalPago?'− '+brl(c.sinal):'—'}</td></tr>
+        ${c.editado!=null&&Math.abs(c.editado-c.restanteCalc)>0.004?`<tr class="${c.editado<c.restanteCalc?'descto':''}"><td>✏️ Ajuste no valor</td><td class="r"></td><td class="r"></td><td class="r">${c.editado<c.restanteCalc?'− '+brl(c.restanteCalc-c.editado):'+ '+brl(c.editado-c.restanteCalc)}</td></tr>`:''}
         <tr class="tot"><td>${r.sinalPago?'Restante a pagar':'Total a pagar'}</td><td></td><td></td><td class="r">${brl(c.restante)}</td></tr>
       </table>`;
   let corpo='';
@@ -9753,7 +9761,15 @@ function abrirFatura(id,checkoutAgora,etapa){
       </div>
       <label class="check junta ${r.naFatura?'on':''}" style="justify-content:flex-start;margin-top:14px;${h.p?'':'opacity:.55'}"><input type="checkbox" id="ft-junta" ${r.naFatura?'checked':''} ${h.p?'':'disabled'}> 🧾 Somar na mensalidade de ${NOMES_MES[+MES.split('-')[1]-1]} do(a) ${h.nome} (cobrar tudo junto no fim do mês)${h.p?'':' — sem cadastro, não tem mensalidade'}</label>
       ${pode('descontos')?campoDesconto('ft-desc',r.desconto,c.bruto):''}
-      <div class="campo" style="margin-top:12px"><label for="ft-msg">Mensagem de cobrança (já vai com o PIX)</label><textarea id="ft-msg" style="min-height:150px">${msgCobrancaNatural(r)}</textarea></div>
+      <div class="desc-box" style="margin-top:10px">
+        <div class="desc-h"><b>✏️ Valor a cobrar</b><span id="ft-val-res">${c.editado!=null?'editado · calculado '+brl(c.restanteCalc):'calculado pelo sistema'}</span></div>
+        <div class="val-linha">
+          <input id="ft-val" type="number" min="0" step="0.01" value="${c.restante}" aria-label="Valor a cobrar da hospedagem">
+          <button type="button" class="btn cinza" id="ft-val-volta" ${c.editado!=null?'':'hidden'}>Voltar ao calculado</button>
+        </div>
+      </div>
+      <div class="campo" style="margin-top:12px"><label for="ft-msg" class="msg-lab">Mensagem de cobrança (já vai com o PIX) <button type="button" class="btn-mini cinza" id="ft-refaz">↻ Refazer texto</button></label><textarea id="ft-msg" style="min-height:150px">${r.msgEditada||msgCobrancaNatural(r)}</textarea>
+        <small class="msg-dica" id="ft-msg-dica" ${r.msgEditada?'':'hidden'}>✍️ Texto seu. Trocar o PIX ou o valor só muda a chave e o valor, o resto fica como você escreveu.</small></div>
       ${r.naFatura?`<div class="junta-aviso">🧾 Esta hospedagem (${brl(c.restante)}) entra na fatura de ${NOMES_MES[+MES.split('-')[1]-1]} do(a) ${h.nome}, junto com a creche. A cobrança sai lá no fim do mês, em Financeiro.${h.p?` <button class="btn-mini" data-cobrar="${h.p.id}" data-ym="${MES}">Ver a fatura do mês</button>`:''}</div>`
       :`<div class="etapas">
         ${h.telefone?`<button class="btn zap" id="ft-cobrar">${ICO_ZAP} Enviar cobrança no WhatsApp ${feitoCob?'✓':''}</button>`:`<div class="nota" style="color:var(--vermelho-txt)">Tutor sem WhatsApp cadastrado — edite a reserva pra enviar.</div>`}
@@ -9787,7 +9803,27 @@ function abrirFatura(id,checkoutAgora,etapa){
   lock();
   const marcar=(tipo,via)=>{r.msgs=r.msgs||[];if(!r.msgs.some(m=>m.tipo===tipo))r.msgs.push({tipo,quando:HOJE,via:via.nome})};
   if(etapa==='cobranca'){
-    $('#ft-pix').onchange=()=>{r.pixId=+$('#ft-pix').value;$('#ft-msg').value=msgCobrancaNatural(r)};
+    /* mensagem: texto escrito pela pessoa fica; so troca chave, nome do PIX e valor */
+    const dadosMsgH=()=>{const v=varsPix(pixDe(r.pixId||cfg.pixPadrao));return {total:brl(contaHotel(r).restante),chave:v.pixChave||'',nome:v.pixNome||''}};
+    let baseH=r.msgBase||dadosMsgH();
+    const atuMsgH=()=>{const novo=dadosMsgH(),ta=$('#ft-msg');if(!ta)return;
+      if(!r.msgEditada){ta.value=msgCobrancaNatural(r);baseH=novo;return}
+      let t=ta.value;const troca=(a,b)=>{if(a&&b&&a!==b)t=t.split(a).join(b)};
+      troca(baseH.chave,novo.chave);troca(baseH.nome,novo.nome);troca(baseH.total,novo.total);
+      ta.value=t;baseH=novo;r.msgEditada=t;r.msgBase=novo;salvarHotel()};
+    if(r.msgEditada)atuMsgH();
+    $('#ft-msg').addEventListener('input',()=>{r.msgEditada=$('#ft-msg').value;r.msgBase=baseH;salvarHotel();$('#ft-msg-dica').hidden=false});
+    $('#ft-refaz').onclick=()=>{delete r.msgEditada;delete r.msgBase;salvarHotel();$('#ft-msg').value=msgCobrancaNatural(r);baseH=dadosMsgH();$('#ft-msg-dica').hidden=true};
+    /* valor a cobrar: salva na reserva e atualiza tabela e mensagem na hora */
+    const atuValH=()=>{const cc=contaHotel(r);const tot=$('.modal.fatura tr.tot td.r');if(tot)tot.textContent=brl(cc.restante);
+      $('#ft-val-res').textContent=cc.editado!=null?'editado · calculado '+brl(cc.restanteCalc):'calculado pelo sistema';
+      $('#ft-val-volta').hidden=cc.editado==null;atuMsgH()};
+    $('#ft-val').addEventListener('input',()=>{const v=$('#ft-val').value;
+      if(v===''){delete r.valorCobrar}else{const n=Math.round(Math.max(0,parseFloat(v)||0)*100)/100;if(Math.abs(n-contaHotel(Object.assign({},r,{valorCobrar:null})).restanteCalc)<0.005)delete r.valorCobrar;else r.valorCobrar=n}
+      salvarHotel();atuValH()});
+    $('#ft-val').addEventListener('change',()=>abrirFatura(id,checkoutAgora,'cobranca'));
+    $('#ft-val-volta').onclick=()=>{delete r.valorCobrar;salvarHotel();abrirFatura(id,checkoutAgora,'cobranca')};
+    $('#ft-pix').onchange=()=>{r.pixId=+$('#ft-pix').value;atuMsgH()};
     $('#ft-zap').onchange=()=>{r.zapCobranca=+$('#ft-zap').value};
     const jt=$('#ft-junta');if(jt)jt.onchange=()=>{r.naFatura=jt.checked;r.faturaYm=MES;if(r.naFatura)r.pago=false;salvarHotel();render();abrirFatura(id,checkoutAgora,'cobranca')};
     if(pode('descontos'))ligarDesconto('ft-desc',c.bruto,d=>{r.desconto=d;salvarHotel();abrirFatura(id,checkoutAgora,'cobranca')});
@@ -10866,8 +10902,8 @@ function abrirCobrancaCreche(id,ym){
       <button class="fechar" data-fechar aria-label="Fechar">✕</button>
       <h2 id="cc-t"><span class="mini">${avatar(p)}</span> Fatura de ${nomeCompleto(p)} · ${ymNome(ym)}</h2>
       <div class="sub">${nomePlano(p)}${resumoMes(p,ym).hosp.length?` + ${resumoMes(p,ym).hosp.length} ${resumoMes(p,ym).hosp.length===1?'hospedagem':'hospedagens'} 🏡`:''} · tutor ${p.tutor}${p.telefone?` · ${telFmt(p.telefone)}`:''} · vence dia ${p.pagamentoDia}${cob.enviada?` · cobrança enviada ${fmtData(cob.enviada)}`:''}</div>
-      ${(()=>{const rc=resumoCiclo(p);return rc.esperadas?`<div class="ciclo-box">
-        <div class="ciclo-h"><b>🔄 Pacote de ${fmtCurto(rc.inicio)} a ${fmtCurto(rc.fim)}</b><span>renova dia ${rc.dia}</span></div>
+      ${(()=>{const rc=resumoCiclo(p,cicloDaFatura(p,ym).inicio);return rc.esperadas?`<div class="ciclo-box">
+        <div class="ciclo-h"><b>🔄 Pacote de ${fmtCurto(rc.inicio)} a ${fmtCurto(rc.fim)}</b><span>${rc.emAndamento?'renova dia '+rc.dia:'pacote fechado · renovou dia '+rc.dia}</span></div>
         <div class="ciclo-n"><span><b>${rc.vindas}</b>de ${rc.esperadas} vindas</span>${rc.faltamNoPacote?`<span class="r"><b>${rc.faltamNoPacote}</b>${rc.faltamNoPacote===1?'dia pra fechar o pacote':'dias pra fechar o pacote'}</span>`:''}${rc.aMais?`<span class="m"><b>${rc.aMais}</b>${rc.aMais===1?'dia a mais':'dias a mais'} · ${brl(rc.valorAMais)}</span>`:''}${!rc.faltamNoPacote&&!rc.aMais?`<span class="v"><b>✓</b>pacote fechadinho</span>`:''}</div>
       </div>`:''})()}
       <table class="fat fat-cc">
