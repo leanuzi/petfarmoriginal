@@ -2980,6 +2980,7 @@ h1,h2,h3,h4,.sec-head h2,.balao h1{font-family:var(--display);letter-spacing:-.0
 .msg-lab .btn-mini{text-transform:none;letter-spacing:0;font-size:12px;min-height:30px;padding:5px 12px}
 .msg-dica{display:block;margin-top:6px;padding:8px 12px;border-radius:12px;background:var(--marca-suave,#E4F0EA);color:var(--marca,#1F6B4F);font-weight:700;font-size:12px}
 .msg-dica[hidden]{display:none}
+.msg-bts{display:inline-flex;gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -6335,8 +6336,8 @@ Com carinho, equipe {creche}.`},
      Mensagens, então não tinha como mudar o jeito de falar sem mexer no
      sistema. Agora ficam aqui junto com as outras. */
   cobrancaCreche:{nome:'Cobrança da creche (fatura do mês)',uso:'aba Cobrança · botão "cobrar"',
-    vars:'{tutor} {pet} {creche} {mes} {dias} {hotel} {itens} {total} {vencimento} {pixChave} {pixTipo} {pixNome}',
-    texto:`Oi {tutor}, tudo bem? 🐾 Passando pra fechar {mes} do(a) {pet}: foram {dias} dias de creche{hotel}, e ele(a) arrasou! 💛
+    vars:'{tutor} {pet} {creche} {mes} {periodo} {renova} {dias} {hotel} {itens} {total} {vencimento} {pixChave} {pixTipo} {pixNome}',
+    texto:`Oi {tutor}, tudo bem? 🐾 Passando pra renovar o plano do(a) {pet}! No último pacote ({periodo}) foram {dias} dias de creche{hotel}, e ele(a) arrasou! 💛
 
 {itens}
 Total: *{total}* (vencimento dia {vencimento})
@@ -9768,7 +9769,7 @@ function abrirFatura(id,checkoutAgora,etapa){
           <button type="button" class="btn cinza" id="ft-val-volta" ${c.editado!=null?'':'hidden'}>Voltar ao calculado</button>
         </div>
       </div>
-      <div class="campo" style="margin-top:12px"><label for="ft-msg" class="msg-lab">Mensagem de cobrança (já vai com o PIX) <button type="button" class="btn-mini cinza" id="ft-refaz">↻ Refazer texto</button></label><textarea id="ft-msg" style="min-height:150px">${r.msgEditada||msgCobrancaNatural(r)}</textarea>
+      <div class="campo" style="margin-top:12px"><label for="ft-msg" class="msg-lab">Mensagem de cobrança (já vai com o PIX) <span class="msg-bts"><button type="button" class="btn-mini cinza" id="ft-fixa" title="Esse texto vira o padrão de todas as cobranças do hotel">📌 Deixar fixo</button><button type="button" class="btn-mini cinza" id="ft-refaz">↻ Refazer texto</button></span></label><textarea id="ft-msg" style="min-height:150px">${r.msgEditada||msgCobrancaNatural(r)}</textarea>
         <small class="msg-dica" id="ft-msg-dica" ${r.msgEditada?'':'hidden'}>✍️ Texto seu. Trocar o PIX ou o valor só muda a chave e o valor, o resto fica como você escreveu.</small></div>
       ${r.naFatura?`<div class="junta-aviso">🧾 Esta hospedagem (${brl(c.restante)}) entra na fatura de ${NOMES_MES[+MES.split('-')[1]-1]} do(a) ${h.nome}, junto com a creche. A cobrança sai lá no fim do mês, em Financeiro.${h.p?` <button class="btn-mini" data-cobrar="${h.p.id}" data-ym="${MES}">Ver a fatura do mês</button>`:''}</div>`
       :`<div class="etapas">
@@ -9813,6 +9814,13 @@ function abrirFatura(id,checkoutAgora,etapa){
       ta.value=t;baseH=novo;r.msgEditada=t;r.msgBase=novo;salvarHotel()};
     if(r.msgEditada)atuMsgH();
     $('#ft-msg').addEventListener('input',()=>{r.msgEditada=$('#ft-msg').value;r.msgBase=baseH;salvarHotel();$('#ft-msg-dica').hidden=false});
+    $('#ft-fixa').onclick=()=>{const cc=contaHotel(r),v=varsPix(pixDe(r.pixId||cfg.pixPadrao));
+      const vals={tutor:primeiroNome(cc.h.tutor),pet:cc.h.nome,entrada:fmtData(r.checkin),saida:fmtData(r.checkout),diarias:`${cc.n} ${cc.n===1?'diária':'diárias'}`,
+        desconto:cc.abatimento?`, com desconto de ${brl(cc.abatimento)}${r.desconto&&r.desconto.motivo?' ('+r.desconto.motivo+')':''}`:null,
+        sinal:r.sinalPago?` (já descontando o sinal de ${brl(cc.sinal)} pago na reserva)`:null,total:brl(cc.restante),pixChave:v.pixChave,pixNome:v.pixNome,pixTipo:v.pixTipo,creche:cfg.nome};
+      cfg.templates=cfg.templates||{};cfg.templates.cobrancaHotel=textoParaModelo($('#ft-msg').value,vals);salvarCfg();
+      delete r.msgEditada;delete r.msgBase;salvarHotel();$('#ft-msg').value=msgCobrancaNatural(r);baseH=dadosMsgH();$('#ft-msg-dica').hidden=true;
+      toast(cc.h.p||{raca:cc.h.raca},'Texto fixo salvo 📌','Vale pra todas as cobranças do hotel. Dá pra mexer em Mensagens.',true)};
     $('#ft-refaz').onclick=()=>{delete r.msgEditada;delete r.msgBase;salvarHotel();$('#ft-msg').value=msgCobrancaNatural(r);baseH=dadosMsgH();$('#ft-msg-dica').hidden=true};
     /* valor a cobrar: salva na reserva e atualiza tabela e mensagem na hora */
     const atuValH=()=>{const cc=contaHotel(r);const tot=$('.modal.fatura tr.tot td.r');if(tot)tot.textContent=brl(cc.restante);
@@ -10826,6 +10834,8 @@ function msgCobrancaCreche(p,ym){
   return tpl('cobrancaCreche',Object.assign({
     tutor:primeiroNome(p.tutor), pet:nomeCompleto(p),
     mes:NOMES_MES[+ym.split('-')[1]-1],
+    periodo:m.ciclo?`${fmtCurto(m.ciclo.inicio)} a ${fmtCurto(m.ciclo.fim)}`:NOMES_MES[+ym.split('-')[1]-1],
+    renova:m.ciclo?fmtCurto(dAddS(m.ciclo.fim,1)):'',
     dias:m.vindas,
     hotel:_h?` e ${_h} ${_h===1?'hospedagem no hotel':'hospedagens no hotel'}`:'',
     itens:(()=>{
@@ -10933,7 +10943,7 @@ function abrirCobrancaCreche(id,ym){
           <button type="button" class="btn cinza" id="cc-val-volta" ${resumoMes(p,ym).editado!=null?'':'hidden'}>Voltar ao calculado</button>
         </div>
       </div>
-      <div class="campo" style="margin-top:12px"><label for="cc-msg" class="msg-lab">Mensagem de cobrança (já vai com o PIX) <button type="button" class="btn-mini cinza" id="cc-refaz" title="Volta pro texto padrão">↻ Refazer texto</button></label><textarea id="cc-msg" style="min-height:150px">${(p.cobrancas[ym]||{}).msgEditada||msgCobrancaCreche(p,ym)}</textarea>
+      <div class="campo" style="margin-top:12px"><label for="cc-msg" class="msg-lab">Mensagem de cobrança (já vai com o PIX) <span class="msg-bts"><button type="button" class="btn-mini cinza" id="cc-fixa" title="Esse texto vira o padrão de todas as cobranças da creche">📌 Deixar fixo</button><button type="button" class="btn-mini cinza" id="cc-refaz" title="Volta pro texto padrão">↻ Refazer texto</button></span></label><textarea id="cc-msg" style="min-height:150px">${(p.cobrancas[ym]||{}).msgEditada||msgCobrancaCreche(p,ym)}</textarea>
         <small class="msg-dica" id="cc-msg-dica" ${(p.cobrancas[ym]||{}).msgEditada?'':'hidden'}>✍️ Texto seu. Trocar o PIX ou o valor só muda a chave e o valor, o resto fica como você escreveu.</small></div>
       <div class="etapas">
         ${p.telefone?`<button class="btn zap" id="cc-zapbtn">${ICO_ZAP} Enviar cobrança no WhatsApp ${cob.enviada?'✓':''}</button>`:`<div class="nota" style="color:var(--vermelho-txt)">Tutor sem WhatsApp cadastrado.</div>`}
@@ -10957,6 +10967,25 @@ function abrirCobrancaCreche(id,ym){
     troca(baseMsg.chave,novo.chave);troca(baseMsg.nome,novo.nome);troca(baseMsg.total,novo.total);
     ta.value=t;baseMsg=novo;const c=cobM();c.msgEditada=t;c.msgBase=novo;salvar()};
   $('#cc-msg').addEventListener('input',()=>{const c=cobM();c.msgEditada=$('#cc-msg').value;c.msgBase=baseMsg;salvar();$('#cc-msg-dica').hidden=false});
+  $('#cc-fixa').onclick=()=>{
+    const {it,total,m}=itensCreche(p,ym);const px=pixDe((p.cobrancas[ym]||{}).pixId||cfg.pixPadrao);const v=varsPix(px);
+    const tmpRef=msgCobrancaCreche(p,ym);
+    const _h=hospedagensNaFatura(p,ym).length;
+    // os itens sao o bloco que o sistema monta: acha ele no texto padrao de agora
+    const padraoAgora=tmpRef, modeloAtual=(cfg.templates&&cfg.templates.cobrancaCreche)||TEMPLATES_PADRAO.cobrancaCreche.texto;
+    const vals={tutor:primeiroNome(p.tutor),pet:nomeCompleto(p),mes:NOMES_MES[+ym.split('-')[1]-1],
+      periodo:m.ciclo?`${fmtCurto(m.ciclo.inicio)} a ${fmtCurto(m.ciclo.fim)}`:null,renova:m.ciclo?fmtCurto(dAddS(m.ciclo.fim,1)):null,
+      dias:m.vindas,hotel:_h?` e ${_h} ${_h===1?'hospedagem no hotel':'hospedagens no hotel'}`:null,total:brl(total),vencimento:p.pagamentoDia,
+      pixChave:v.pixChave,pixNome:v.pixNome,pixTipo:v.pixTipo,creche:cfg.nome};
+    // bloco dos itens: o pedaco do texto padrao que fica no lugar de {itens}
+    const [antes,depois]=modeloAtual.split('{itens}');
+    if(depois!=null){const pre=Object.entries(vals).reduce((t,[k,x])=>t.split('{'+k+'}').join(x==null?'':x),antes.split('{creche}').join(cfg.nome));
+      const pos=Object.entries(vals).reduce((t,[k,x])=>t.split('{'+k+'}').join(x==null?'':x),depois.split('{creche}').join(cfg.nome));
+      if(padraoAgora.startsWith(pre)&&padraoAgora.endsWith(pos)){vals.itens=padraoAgora.slice(pre.length,padraoAgora.length-pos.length)}}
+    const modelo=textoParaModelo($('#cc-msg').value,vals);
+    cfg.templates=cfg.templates||{};cfg.templates.cobrancaCreche=modelo;salvarCfg();
+    const c=cobM();delete c.msgEditada;delete c.msgBase;salvar();$('#cc-msg').value=msgCobrancaCreche(p,ym);baseMsg=dadosMsg();$('#cc-msg-dica').hidden=true;
+    toast(p,'Texto fixo salvo 📌','Vale pra todas as cobranças da creche. Dá pra mexer em Mensagens.',true)};
   $('#cc-refaz').onclick=()=>{const c=cobM();delete c.msgEditada;delete c.msgBase;salvar();$('#cc-msg').value=msgCobrancaCreche(p,ym);baseMsg=dadosMsg();$('#cc-msg-dica').hidden=true};
   /* reabriu com texto salvo e o PIX/valor mudou desde entao: ajusta so isso */
   if(editou())atuMsg();
@@ -11158,6 +11187,17 @@ function renderFinanceiro(){
 /* ====== MENSAGENS: templates, histórico, CRM ====== */
 let msgLog=[];
 function registrarMsg(meta){if(!meta)return;msgLog.unshift(Object.assign({quando:HOJE,hora:horaAgora()},meta));if(msgLog.length>500)msgLog.length=500;salvarSeguro('petfarm.msgs',JSON.stringify(msgLog))}
+/* pega a mensagem que a pessoa escreveu e devolve o modelo, trocando os
+   valores daquela cobranca pelas {variaveis}. Numero curto (dias, vencimento)
+   so troca quando vem colado na palavra, pra nao estragar datas. */
+function textoParaModelo(texto,vals){
+  let t=texto;
+  const longos=Object.entries(vals).filter(([k,v])=>v!=null&&String(v).length>=3&&!['dias','vencimento'].includes(k)).sort((a,b)=>String(b[1]).length-String(a[1]).length);
+  longos.forEach(([k,v])=>{t=t.split(String(v)).join('{'+k+'}')});
+  if(vals.dias!=null)t=t.replace(new RegExp('\\b'+vals.dias+'(?= dias?\\b)','g'),'{dias}');
+  if(vals.vencimento!=null)t=t.replace(new RegExp('(dia )'+vals.vencimento+'\\b','g'),'$1{vencimento}');
+  return t;
+}
 function tpl(k,vars){
   let t=(cfg.templates&&cfg.templates[k])||(TEMPLATES_PADRAO[k]||{}).texto||'';
   t=t.split('{creche}').join(cfg.nome);
