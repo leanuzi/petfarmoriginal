@@ -2975,6 +2975,12 @@ h1,h2,h3,h4,.sec-head h2,.balao h1{font-family:var(--display);letter-spacing:-.0
 .fer-tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#fff;font-size:11px;color:var(--marca,#1F6B4F)}
 @media (max-width:640px){.fer-precos{grid-template-columns:1fr}}
 </style>
+<style id="v6-msg">
+.msg-lab{display:flex!important;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.msg-lab .btn-mini{text-transform:none;letter-spacing:0;font-size:12px;min-height:30px;padding:5px 12px}
+.msg-dica{display:block;margin-top:6px;padding:8px 12px;border-radius:12px;background:var(--marca-suave,#E4F0EA);color:var(--marca,#1F6B4F);font-weight:700;font-size:12px}
+.msg-dica[hidden]{display:none}
+</style>
 </head>
 <body>
 
@@ -10891,7 +10897,8 @@ function abrirCobrancaCreche(id,ym){
           <button type="button" class="btn cinza" id="cc-val-volta" ${resumoMes(p,ym).editado!=null?'':'hidden'}>Voltar ao calculado</button>
         </div>
       </div>
-      <div class="campo" style="margin-top:12px"><label for="cc-msg">Mensagem de cobrança (já vai com o PIX)</label><textarea id="cc-msg" style="min-height:150px">${msgCobrancaCreche(p,ym)}</textarea></div>
+      <div class="campo" style="margin-top:12px"><label for="cc-msg" class="msg-lab">Mensagem de cobrança (já vai com o PIX) <button type="button" class="btn-mini cinza" id="cc-refaz" title="Volta pro texto padrão">↻ Refazer texto</button></label><textarea id="cc-msg" style="min-height:150px">${(p.cobrancas[ym]||{}).msgEditada||msgCobrancaCreche(p,ym)}</textarea>
+        <small class="msg-dica" id="cc-msg-dica" ${(p.cobrancas[ym]||{}).msgEditada?'':'hidden'}>✍️ Texto seu. Trocar o PIX ou o valor só muda a chave e o valor, o resto fica como você escreveu.</small></div>
       <div class="etapas">
         ${p.telefone?`<button class="btn zap" id="cc-zapbtn">${ICO_ZAP} Enviar cobrança no WhatsApp ${cob.enviada?'✓':''}</button>`:`<div class="nota" style="color:var(--vermelho-txt)">Tutor sem WhatsApp cadastrado.</div>`}
         ${(!pago&&p.telefone&&mesCobravel(ym)&&jaVenceu(p,ym))?`<button class="btn cinza" id="cc-lembrar">🔔 Segunda cobrança · lembrar do atraso${cob.lembrete?` (último: ${fmtData(cob.lembrete)})`:''}</button>`:''}
@@ -10901,11 +10908,26 @@ function abrirCobrancaCreche(id,ym){
   </div>`;
   lock();
   const salvarCob=()=>{p.cobrancas[ym]=Object.assign(p.cobrancas[ym]||{},{pixId:+$('#cc-pix').value,zapId:+$('#cc-zap').value})};
-  if(pode('descontos'))ligarDesconto('cc-desc',resumoMes(p,ym).bruto,d=>{p.cobrancas[ym]=Object.assign(p.cobrancas[ym]||{},{desconto:d});salvar();const nt=itensCreche(p,ym);{const _v=$('#cc-val');if(_v&&nt.m.editado==null)_v.value=nt.total;}$('#cc-msg').value=msgCobrancaCreche(p,ym);const tot=$('.modal.fatura tr.tot td.r');if(tot)tot.textContent=brl(nt.total)});
-  $('#cc-pix').onchange=()=>{salvarCob();$('#cc-msg').value=msgCobrancaCreche(p,ym)};
+  if(pode('descontos'))ligarDesconto('cc-desc',resumoMes(p,ym).bruto,d=>{p.cobrancas[ym]=Object.assign(p.cobrancas[ym]||{},{desconto:d});salvar();const nt=itensCreche(p,ym);{const _v=$('#cc-val');if(_v&&nt.m.editado==null)_v.value=nt.total;}try{atuMsg()}catch(e){$('#cc-msg').value=msgCobrancaCreche(p,ym)}const tot=$('.modal.fatura tr.tot td.r');if(tot)tot.textContent=brl(nt.total)});
+  /* mensagem: se a pessoa escreveu o texto dela, mudar PIX/valor/desconto
+     so troca a chave, o nome de quem recebe e o valor; o resto fica igual */
+  const dadosMsg=()=>{const {total}=itensCreche(p,ym);const px=pixDe((p.cobrancas[ym]||{}).pixId||cfg.pixPadrao);const v=varsPix(px);return {total:brl(total),chave:v.pixChave||'',nome:v.pixNome||'',tipo:v.pixTipo||'',banco:v.pixBanco||''}};
+  const cobM=()=>p.cobrancas[ym]=p.cobrancas[ym]||{};
+  let baseMsg=cobM().msgBase||dadosMsg();
+  const editou=()=>!!cobM().msgEditada;
+  const atuMsg=()=>{const novo=dadosMsg(),ta=$('#cc-msg');
+    if(!editou()){ta.value=msgCobrancaCreche(p,ym);baseMsg=novo;return}
+    let t=ta.value;const troca=(a,b)=>{if(a&&b&&a!==b)t=t.split(a).join(b)};
+    troca(baseMsg.chave,novo.chave);troca(baseMsg.nome,novo.nome);troca(baseMsg.total,novo.total);
+    ta.value=t;baseMsg=novo;const c=cobM();c.msgEditada=t;c.msgBase=novo;salvar()};
+  $('#cc-msg').addEventListener('input',()=>{const c=cobM();c.msgEditada=$('#cc-msg').value;c.msgBase=baseMsg;salvar();$('#cc-msg-dica').hidden=false});
+  $('#cc-refaz').onclick=()=>{const c=cobM();delete c.msgEditada;delete c.msgBase;salvar();$('#cc-msg').value=msgCobrancaCreche(p,ym);baseMsg=dadosMsg();$('#cc-msg-dica').hidden=true};
+  /* reabriu com texto salvo e o PIX/valor mudou desde entao: ajusta so isso */
+  if(editou())atuMsg();
+  $('#cc-pix').onchange=()=>{salvarCob();atuMsg()};
   /* valor editado na mao: salva no mes e atualiza total e mensagem */
   const atuValor=()=>{const m=resumoMes(p,ym);const tot=$('.modal.fatura tr.tot td.r');if(tot)tot.textContent=brl(m.total);
-    $('#cc-msg').value=msgCobrancaCreche(p,ym);
+    atuMsg();
     $('#cc-val-res').textContent=m.editado!=null?'editado · calculado '+brl(m.calculado):'calculado pelo sistema';
     $('#cc-val-volta').hidden=m.editado==null};
   $('#cc-val').addEventListener('input',()=>{const v=$('#cc-val').value;const c=p.cobrancas[ym]=p.cobrancas[ym]||{};
