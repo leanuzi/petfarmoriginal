@@ -195,6 +195,9 @@ input,select{font-family:inherit;color:inherit}
 .h-busca-res{font-size:13px;font-weight:700;color:var(--texto-3,#6b6b6b)}
 .hsec.h-sem-res .grid>.h-busca-vazio,.hsec.h-sem-res ul>.h-busca-vazio{opacity:.8}
 [hidden]{display:none!important}
+
+/* desempenho: listas longas so desenham o que aparece na tela */
+#view-cobranca li.cob,#view-financeiro .lista-fin>li,#h-finalizados>li{content-visibility:auto;contain-intrinsic-size:auto 96px}
 </style>
 <style>
 /* Pet Farm · componentes.css */
@@ -6319,9 +6322,9 @@ function podeValor(){
   try{return (typeof usuario==='undefined')||!usuario||pode('financeiro')||pode('meu_pagamento')}
   catch(e){return true}
 }
-const brl=v=>podeValor()
-  ?'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})
-  :'R$ •••';
+/* um formatador so, reaproveitado: criar um por chamada deixava as telas com muito valor lentas */
+const _fmtBRL=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const brl=v=>podeValor()?'R$ '+_fmtBRL.format(+v||0):'R$ •••';
 const BASE='Av. Rio Amazonas, 1937 - Rio Pequeno, Camboriú - SC, 88343-400';
 /* Mensagens prontas (variáveis: {tutor} {pet} {creche} {hora}) */
 const TEMPLATES_PADRAO={
@@ -11692,12 +11695,15 @@ const TIPOS_PET={creche:['🏫','Creche'],hotel:['🏡','Hotel'],visitante:['�
 function tiposDe(p){if(!p.tipos||!p.tipos.length)p.tipos=['creche'];return p.tipos}
 function ehFimDeAno(p){
   if(tiposDe(p).includes('fim-de-ano'))return true;
-  const datas=[...(p.presencas||[]),...reservas.filter(r=>r.petId===p.id&&r.status!=='cancelado').flatMap(r=>diasHospedado(r))];
+  const datas=[...(p.presencas||[]),...reservasDoPet(p.id).filter(r=>r.status!=='cancelado').flatMap(r=>diasHospedado(r))];
   if(datas.length<3)return false;
   const fim=datas.filter(d=>['11','12','01'].includes(d.slice(5,7))).length;
   return fim/datas.length>=0.7;
 }
-function ultimaVez(p){const datas=[...(p.presencas||[]),...reservas.filter(r=>r.petId===p.id&&r.status!=='cancelado'&&r.status!=='reservado').flatMap(r=>diasHospedado(r))].sort();return datas.pop()||null}
+/* reservas agrupadas por pet, montadas uma vez por desenho da tela (antes cada cartao varria todas as reservas) */
+let _resPorPet=null;
+function reservasDoPet(id){if(!_resPorPet){_resPorPet=new Map();reservas.forEach(r=>{const l=_resPorPet.get(r.petId);l?l.push(r):_resPorPet.set(r.petId,[r])});setTimeout(()=>{_resPorPet=null},0)}return _resPorPet.get(id)||[]}
+function ultimaVez(p){let m=null;(p.presencas||[]).forEach(d=>{if(!m||d>m)m=d});reservasDoPet(p.id).forEach(r=>{if(r.status==='cancelado'||r.status==='reservado')return;diasHospedado(r).forEach(d=>{if(!m||d>m)m=d})});return m}
 let petsFiltro='todos',petsBusca='';
 function importarVisitantes(){
   let n=0;
