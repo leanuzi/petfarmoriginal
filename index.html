@@ -13874,5 +13874,185 @@ input,select,textarea{border-radius:12px!important}
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>setTimeout(embrulha,0)):setTimeout(embrulha,0);
 })();
 </script>
+<style id="v5-extra">
+/* ===== V5 extras: icones 3D na barra, figurinha 3D, puxar pra atualizar, Spotlight, TV estilo Apple TV ===== */
+
+/* icones 3D da barra de baixo */
+.tabbar button[data-bloco] .ic-b svg{opacity:0!important}
+.tabbar button[data-bloco] .ic-b{background-position:center!important;background-repeat:no-repeat!important;background-size:30px 30px!important;
+  filter:saturate(.55) opacity(.75);transform:scale(.92);transition:transform .45s var(--mola),filter .25s ease!important}
+.tabbar button[data-bloco].on .ic-b{filter:none;transform:scale(1.08)}
+.tabbar button[data-bloco="hoje"] .ic-b{background-image:url(img/tab-hoje.webp)!important}
+.tabbar button[data-bloco="pets"] .ic-b{background-image:url(img/tab-pets.webp)!important}
+.tabbar button[data-bloco="hotel"] .ic-b{background-image:url(img/tab-hotel.webp)!important}
+.tabbar button[data-bloco="transp"] .ic-b{background-image:url(img/tab-transp.webp)!important}
+.tabbar button[data-bloco="dinheiro"] .ic-b{background-image:url(img/tab-dinheiro.webp)!important}
+
+/* figurinha 3D do pet no lugar da foto */
+img.fig3d{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:#F3EBDD;scale:1.32;transform-origin:50% 28%}
+.tv5-fila img.fig3d{scale:1.25}
+.fig-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+/* puxar pra atualizar */
+.v5-puxa{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);z-index:90;width:46px;height:46px;margin-left:-23px;border-radius:50%;
+  background:var(--cartao);box-shadow:0 6px 18px -6px rgba(0,0,0,.28);display:grid;place-items:center;pointer-events:none;opacity:0;
+  transform:translateY(var(--y,-60px)) scale(var(--s,.6))}
+.v5-puxa img{width:34px;height:34px;object-fit:contain;transform:rotate(var(--r,0deg))}
+.v5-puxa.solta{transition:transform .45s var(--mola),opacity .25s}
+.v5-puxa.roda img{animation:v5-pula .6s var(--mola) infinite alternate}
+@keyframes v5-pula{from{transform:translateY(2px) rotate(-8deg)}to{transform:translateY(-5px) rotate(8deg)}}
+
+/* Spotlight */
+.bp-fundo{background:rgba(0,0,0,.18)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)!important;backdrop-filter:blur(14px) saturate(160%)!important}
+.bp{background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);border-radius:26px!important;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 30px 70px -20px rgba(0,0,0,.4)!important;animation:v5-spot .35s var(--mola) both!important}
+@keyframes v5-spot{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:none}}
+.bp-in{border-bottom:.5px solid var(--sep)!important;padding:14px 18px!important}
+.bp-in input{font-family:var(--display)!important;font-size:22px!important;font-weight:500!important;letter-spacing:-.02em!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.bp-g{font-size:13px!important;font-weight:700!important;color:var(--rotulo-2)!important;text-transform:none!important;letter-spacing:0!important}
+.bp-i{border-radius:12px!important;color:var(--rotulo)!important}
+.bp-i.sel{background:var(--tint)!important;color:#fff!important}
+.bp-i.sel small{color:rgba(255,255,255,.8)!important}
+.v5-rec{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 2px}
+.v5-rec b{width:100%;font-size:13px;color:var(--rotulo-2);font-weight:700}
+.v5-rec button{border:0;background:var(--preench);border-radius:999px;padding:7px 12px;font:600 14px var(--body);color:var(--rotulo);cursor:pointer}
+@media (max-width:720px){.bp{border-radius:0!important;background:rgba(242,242,247,.92)!important}}
+
+/* TV da recepcao no estilo Apple TV */
+.tv5{position:fixed;inset:0;z-index:200;background:#000;color:#fff;font-family:var(--display);overflow:hidden;cursor:none}
+.tv5-slide{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:5vw;padding:9vh 6vw 22vh;opacity:0;transition:opacity 1.2s ease}
+.tv5-slide.on{opacity:1}
+.tv5-fundo{position:absolute;inset:-10%;background-size:cover;background-position:center;filter:blur(60px) saturate(1.4) brightness(.45);transform:scale(1.1)}
+.tv5-foto{position:relative;aspect-ratio:1;max-height:62vh;justify-self:end;width:100%;border-radius:4.5vh;overflow:hidden;box-shadow:0 4vh 10vh -3vh rgba(0,0,0,.8)}
+.tv5-foto img,.tv5-foto svg{width:100%;height:100%;object-fit:cover;display:block;background:#F3EBDD}
+.tv5-foto img.fig3d{border-radius:0;scale:1}
+.tv5-foto img.av3d{object-fit:cover;padding:0;scale:1.16;background:#FBF3E4}
+.tv5-slide.on .tv5-foto img{animation:tv5-kb 9s linear both}
+@keyframes tv5-kb{from{transform:scale(1)}to{transform:scale(1.09)}}
+.tv5-txt{position:relative}
+.tv5-txt small{display:block;font-size:2.4vh;font-weight:600;color:rgba(255,255,255,.6);margin-bottom:1.6vh}
+.tv5-txt h2{font-size:min(10vw,15vh);line-height:.95;margin:0;font-weight:800;letter-spacing:-.04em;color:#fff!important}
+.tv5-txt p{font-size:3vh;margin:2.4vh 0 0;color:rgba(255,255,255,.78);font-weight:500;letter-spacing:-.01em}
+.tv5-slide.on .tv5-txt>*{animation:tv5-sobe .9s var(--saida) both}
+.tv5-slide.on .tv5-txt p{animation-delay:.12s}
+@keyframes tv5-sobe{from{opacity:0;transform:translateY(3vh)}to{opacity:1;transform:none}}
+.tv5-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:4vh 6vw;z-index:2;font-size:2.4vh;font-weight:600;color:rgba(255,255,255,.75)}
+.tv5-top b{font-size:3.4vh;color:#fff;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tv5-sair{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;padding:1.2vh 2.4vh;font:600 2vh var(--body);cursor:pointer;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.tv5-pe{position:absolute;left:0;right:0;bottom:0;padding:0 6vw 5vh;z-index:2}
+.tv5-pe .tit{font-size:2.2vh;font-weight:600;color:rgba(255,255,255,.6);margin-bottom:1.6vh}
+.tv5-fila{display:flex;gap:1.4vh;overflow:hidden;padding:.8vh}
+.tv5-fila span{flex:none;width:8.5vh;height:8.5vh;border-radius:50%;overflow:hidden;opacity:.45;transform:scale(.9);transition:opacity .5s,transform .6s var(--mola);background:#F3EBDD}
+.tv5-fila span.on{opacity:1;transform:scale(1.08);box-shadow:0 0 0 .4vh #fff}
+.tv5-fila img,.tv5-fila svg{width:100%;height:100%;object-fit:cover}
+.tv5-fila img.av3d{object-fit:cover;scale:1.2}
+.tv5-vazio{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:5vh;font-weight:700;color:rgba(255,255,255,.85)}
+@media (max-width:760px){.tv5-top{font-size:1.7vh}.tv5-top>span:first-child{max-width:48%}.tv5-slide{grid-template-columns:1fr;padding:14vh 7vw 24vh;gap:3vh;align-content:center}.tv5-foto{justify-self:center;max-height:40vh;width:auto;height:40vh}.tv5-txt{text-align:center}.tv5-txt h2{font-size:12vw}}
+@media (prefers-reduced-motion:reduce){.tv5-slide.on .tv5-foto img,.tv5-slide.on .tv5-txt>*,.v5-puxa.roda img{animation:none!important}}
+</style>
+<script id="v5-extra-js">
+(function(){
+  const calmo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  /* ---- figurinha 3D: aparece no lugar da foto quando o pet tem uma ---- */
+  if(typeof window.avatar==='function'&&!window.avatar.__fig){
+    const a0=window.avatar;
+    window.avatar=function(p){if(p&&p.fig3d)return `<img class="fig3d" src="${p.fig3d}" alt="Figurinha de ${esc(p.nome)}" decoding="async" loading="lazy">`;return a0.apply(this,arguments)};
+    window.avatar.__fig=1;
+  }
+  function lerFig(file,cb){
+    const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
+      const S=480,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+      const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);
+      let d=c.toDataURL('image/webp',.86);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',.86);cb(d)};im.src=fr.result};fr.readAsDataURL(file);
+  }
+  if(typeof window.abrirEditar==='function'&&!window.abrirEditar.__fig){
+    const e0=window.abrirEditar;
+    window.abrirEditar=function(id){
+      const r=e0.apply(this,arguments);
+      try{
+        const p=pets.find(x=>x.id===id),ac=document.querySelector('#e-prev')&&document.querySelector('.foto-edit .acoes');
+        if(p&&ac&&!document.getElementById('e-fig')){
+          const w=document.createElement('div');w.className='fig-acoes';
+          w.innerHTML=`<label class="btn-mini cinza">🧸 ${p.fig3d?'Trocar figurinha 3D':'Pôr figurinha 3D'}<input type="file" id="e-fig" accept="image/*" hidden></label>${p.fig3d?'<button type="button" class="btn-mini cinza" id="e-semfig">Tirar figurinha</button>':''}`;
+          ac.appendChild(w);
+          const atual=()=>{const pv=document.getElementById('e-prev');if(pv)pv.innerHTML=avatar(p)};
+          document.getElementById('e-fig').onchange=ev=>{const f=ev.target.files[0];if(!f)return;lerFig(f,d=>{p.fig3d=d;salvar();atual();try{render()}catch(e){};(()=>{try{toast('Figurinha 3D salva 🧸')}catch(e){}})()})};
+          const sf=document.getElementById('e-semfig');if(sf)sf.onclick=()=>{delete p.fig3d;salvar();atual();try{render()}catch(e){};sf.remove()};
+        }
+      }catch(e){}
+      return r;
+    };window.abrirEditar.__fig=1;
+  }
+
+  /* ---- puxar pra atualizar (celular) ---- */
+  const ind=document.createElement('div');ind.className='v5-puxa';ind.setAttribute('aria-hidden','true');ind.innerHTML='<img src="img/inicio.webp" alt="">';
+  document.body.appendChild(ind);
+  let y0=null,dy=0,ativo=false,rodando=false;const LIM=78;
+  const livre=()=>!document.querySelector('.overlay,.bp-fundo,.tv5,.recepcao,.modal')&&window.scrollY<=0&&!!(document.getElementById('tabbar')||{}).offsetWidth;
+  addEventListener('touchstart',e=>{if(rodando||e.touches.length!==1||!livre()){y0=null;return}y0=e.touches[0].clientY;dy=0;ativo=false},{passive:true});
+  addEventListener('touchmove',e=>{
+    if(y0==null)return;const d=e.touches[0].clientY-y0;if(d<=0||window.scrollY>0){if(ativo){ativo=false;volta()}return}
+    ativo=true;dy=d;const t=(d*0.55*120)/(120+0.55*d);
+    ind.classList.remove('solta');ind.style.opacity=Math.min(1,t/40);
+    ind.style.setProperty('--y',(t-50)+'px');ind.style.setProperty('--s',(.6+Math.min(.4,t/LIM*.4)).toFixed(2));ind.style.setProperty('--r',(t*3)+'deg');
+  },{passive:true});
+  addEventListener('touchend',()=>{if(y0==null||!ativo){y0=null;return}y0=null;const t=(dy*0.55*120)/(120+0.55*dy);if(t>=LIM*.62)atualiza();else volta()},{passive:true});
+  function volta(){ind.classList.add('solta');ind.style.setProperty('--y','-60px');ind.style.setProperty('--s','.6');ind.style.opacity=0}
+  async function atualiza(){
+    rodando=true;ind.classList.add('solta','roda');ind.style.setProperty('--y','8px');ind.style.setProperty('--s','1');ind.style.setProperty('--r','0deg');ind.style.opacity=1;
+    try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+    const t0=Date.now();
+    try{if(typeof nuvemPuxar==='function'&&typeof nuvemOk!=='undefined'&&nuvemOk)await nuvemPuxar('manual')}catch(e){}
+    try{render()}catch(e){}
+    await new Promise(r=>setTimeout(r,Math.max(0,700-(Date.now()-t0))));
+    ind.classList.remove('roda');volta();rodando=false;
+    try{toast('Tudo atualizado 🐾')}catch(e){}
+  }
+
+  /* ---- Spotlight: buscas recentes ---- */
+  const RK='pf-busca-recentes';
+  const lerRec=()=>{try{return JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){return[]}};
+  const guardaRec=q=>{q=(q||'').trim();if(q.length<2)return;try{const l=[q,...lerRec().filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,6);localStorage.setItem(RK,JSON.stringify(l))}catch(e){}};
+  function poeRec(){
+    const bp=document.querySelector('.bp');if(!bp||bp.querySelector('.v5-rec'))return;const l=lerRec();if(!l.length)return;
+    const d=document.createElement('div');d.className='v5-rec';d.innerHTML='<b>Buscas recentes</b>'+l.map(q=>`<button type="button">${esc(q)}</button>`).join('');
+    bp.querySelector('.bp-in').after(d);
+    d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=document.getElementById('bp-q');i.value=b.textContent;i.dispatchEvent(new Event('input'));i.focus()});
+  }
+  if(typeof window.abrirBusca==='function'){const b0=window.abrirBusca;window.abrirBusca=function(){const r=b0.apply(this,arguments);try{poeRec()}catch(e){}return r}}
+  document.addEventListener('input',e=>{if(e.target.id==='bp-q'){const r=document.querySelector('.v5-rec');if(r)r.hidden=!!e.target.value}});
+  document.addEventListener('click',e=>{if(e.target.closest('.bp-i')){const i=document.getElementById('bp-q');if(i)guardaRec(i.value)}},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bp-q')guardaRec(e.target.value)},true);
+
+  /* ---- TV da recepcao estilo Apple TV ---- */
+  let tvTimer=0,relTimer=0;
+  window.abrirRecepcao=function(){
+    const at=ativos(),pres=at.filter(p=>p.status==='presente').sort((a,b)=>String(a.chegou||'').localeCompare(String(b.chegou||'')));
+    const pend=at.filter(p=>p.status==='pendente');
+    const lista=pres.length?pres:[];
+    const raca=p=>{try{return racasDoPet(p)}catch(e){return racaDe(p.raca).nome}};
+    const foto=p=>p.fig3d||p.foto||'';
+    const slides=lista.map((p,i)=>`<div class="tv5-slide${i===0?' on':''}" data-i="${i}">${foto(p)?`<div class="tv5-fundo" style="background-image:url('${foto(p)}')"></div>`:''}<div class="tv5-foto">${avatar(p)}</div><div class="tv5-txt"><small>Na creche hoje</small><h2>${esc(p.nome)}</h2><p>${esc(raca(p))}${p.chegou?' · chegou às '+esc(p.chegou):''}</p></div></div>`).join('');
+    const n=pres.length;
+    document.getElementById('modais').innerHTML=`<div class="tv5" id="rec" role="dialog" aria-label="TV da recepção">
+      <div class="tv5-top"><span>Pet Farm · ${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span><span style="display:flex;gap:2.4vh;align-items:center"><b id="tv5-hora"></b><button class="tv5-sair" data-fechar>Sair</button></span></div>
+      ${slides||'<div class="tv5-vazio">Ninguém chegou ainda 🐾<br><small style="font-size:2.6vh;color:rgba(255,255,255,.6);font-weight:600">os aumigos aparecem aqui assim que chegam</small></div>'}
+      <div class="tv5-pe"><div class="tit">${n} ${n===1?'aumigo na creche':'aumigos na creche'}${pend.length?' · '+pend.length+' ainda vão chegar':''}</div><div class="tv5-fila">${lista.map((p,i)=>`<span class="${i===0?'on':''}">${avatar(p)}</span>`).join('')}</div></div>
+    </div>`;
+    try{lock()}catch(e){}
+    const tv=document.getElementById('rec');
+    const hora=()=>{const h=document.getElementById('tv5-hora');if(h)h.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};hora();
+    let i=0;const ss=tv.querySelectorAll('.tv5-slide'),fs=tv.querySelectorAll('.tv5-fila span');
+    clearInterval(tvTimer);clearInterval(relTimer);
+    if(ss.length>1)tvTimer=setInterval(()=>{ss[i].classList.remove('on');fs[i]&&fs[i].classList.remove('on');i=(i+1)%ss.length;ss[i].classList.add('on');if(fs[i]){fs[i].classList.add('on');fs[i].scrollIntoView({inline:'center',block:'nearest',behavior:calmo()?'auto':'smooth'})}},7000);
+    relTimer=setInterval(()=>{if(!document.getElementById('rec')){clearInterval(tvTimer);clearInterval(relTimer);return}hora()},15000);
+    const sai=()=>{clearInterval(tvTimer);clearInterval(relTimer);try{fecharModal()}catch(e){document.getElementById('modais').innerHTML=''}};
+    tv.querySelector('[data-fechar]').onclick=sai;
+    document.onkeydown=e=>{if(e.key==='Escape')sai()};
+  };
+})();
+</script>
 </body>
 </html>
