@@ -185,6 +185,19 @@ input,select{font-family:inherit;color:inherit}
 .hidden{display:none!important}
 
 
+
+/* busca de hospedes no Hotel */
+#view-hotel>.h-busca{order:2}
+.h-busca{margin:6px 0 4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.h-busca .busca{max-width:560px;transition:box-shadow .15s ease,border-color .15s ease}
+.h-busca .busca input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;padding:2px 0!important;font-size:16px}
+.h-busca .busca:focus-within{border-color:var(--verde,#1f5c4a);box-shadow:0 0 0 3px rgba(31,92,74,.18)}
+.h-busca-res{font-size:13px;font-weight:700;color:var(--texto-3,#6b6b6b)}
+.hsec.h-sem-res .grid>.h-busca-vazio,.hsec.h-sem-res ul>.h-busca-vazio{opacity:.8}
+[hidden]{display:none!important}
+
+/* desempenho: listas longas so desenham o que aparece na tela */
+#view-cobranca li.cob,#view-financeiro .lista-fin>li,#h-finalizados>li{content-visibility:auto;contain-intrinsic-size:auto 96px}
 </style>
 <style>
 /* Pet Farm · componentes.css */
@@ -3532,6 +3545,7 @@ h1,h2,h3,h4,.sec-head h2,.balao h1{font-family:var(--display);letter-spacing:-.0
       <button class="add" id="btn-reserva"><span style="font-size:18px;line-height:1">＋</span> Nova reserva</button>
     </div>
     <section class="hsec" id="h-mapa"></section>
+    <div class="h-busca"><label class="busca"><svg class="st" style="width:18px;height:18px;color:var(--texto-4)"><use href="#lupa"/></svg><input id="h-busca" type="search" placeholder="Buscar hóspede pelo nome, tutor ou raça…" autocomplete="off" enterkeyhint="search"></label><span class="h-busca-res" id="h-busca-res" hidden></span></div>
     <section class="hsec"><h3><svg class="st"><use href="#dog-golden"/></svg> Hospedados agora <span class="n" id="h-n1">0</span></h3><div class="grid" id="h-hospedados"></div></section>
     <section class="hsec"><h3><svg class="st"><use href="#dog-beagle"/></svg> Próximas reservas <span class="n" id="h-n2">0</span></h3><div class="grid" id="h-reservas"></div></section>
     <section class="hsec"><h3><svg class="st"><use href="#dog-bulldog"/></svg> Check-outs aguardando pagamento <span class="n" id="h-n3">0</span></h3><ul class="lista-fin" id="h-finalizados"></ul></section>
@@ -6308,9 +6322,9 @@ function podeValor(){
   try{return (typeof usuario==='undefined')||!usuario||pode('financeiro')||pode('meu_pagamento')}
   catch(e){return true}
 }
-const brl=v=>podeValor()
-  ?'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})
-  :'R$ •••';
+/* um formatador so, reaproveitado: criar um por chamada deixava as telas com muito valor lentas */
+const _fmtBRL=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const brl=v=>podeValor()?'R$ '+_fmtBRL.format(+v||0):'R$ •••';
 const BASE='Av. Rio Amazonas, 1937 - Rio Pequeno, Camboriú - SC, 88343-400';
 /* Mensagens prontas (variáveis: {tutor} {pet} {creche} {hora}) */
 const TEMPLATES_PADRAO={
@@ -9089,7 +9103,7 @@ function renderHotel(){
       ?`<button class="btn primario" data-checkout="${r.id}">🏁 Check-out</button>`
       :`<button class="btn secund" data-checkin="${r.id}">🔑 Check-in</button>`;
     const it=(r.pertences||[]);
-    return `<article class="card h-compacto st-${r.status}">
+    return `<article class="card h-compacto st-${r.status}" data-q="${hq(h)}">
       <button class="menubtn" data-hmenu="${r.id}" aria-label="Opções">···</button>
       <div class="c-linha" data-hperfil="${r.id}" title="Ver perfil e calendário do hóspede">
         <div class="foto">${h.avatar}</div>
@@ -9112,14 +9126,36 @@ function renderHotel(){
   };
   $('#h-hospedados').innerHTML=hosp.length?hosp.map(card).join(''):'<div class="nada" style="grid-column:1/-1">Nenhum aumigo hospedado agora. 💤</div>';
   $('#h-reservas').innerHTML=res.length?res.map(card).join(''):'<div class="nada" style="grid-column:1/-1">Nenhuma reserva futura. Clique em "Nova reserva". 🐾</div>';
-  $('#h-finalizados').innerHTML=fin.length?fin.map(r=>{const c=contaHotel(r);const h=c.h;return `<li>
+  $('#h-finalizados').innerHTML=fin.length?fin.map(r=>{const c=contaHotel(r);const h=c.h;return `<li data-q="${hq(h)}">
       <div class="mini" data-hperfil="${r.id}" style="cursor:pointer">${h.avatar}</div>
       <div style="cursor:pointer" data-hperfil="${r.id}"><b class="nome">${h.nome}</b><span class="det">${fmtData(r.checkin)} → ${fmtData(r.checkout)} · ${c.resumoDiarias}${c.transp?` · transporte ${r.transporteVezes}x`:''} · ${h.aluno?'aluno':'visitante'} · tutor ${h.tutor}</span></div>
       <span class="valor">${brl(c.total)}</span>
       <span class="st-pag ${r.pago?'pago':r.naFatura?'junto':'aberto'}">${r.pago?'✓ pago':r.naFatura?'🧾 na fatura do mês':'aguardando pagamento'}</span>
       <button class="btn-mini" data-fatura="${r.id}">📄 Fatura</button>
     </li>`}).join(''):`<li class="nada" style="display:block">Nenhum check-out esperando pagamento. ${finTodos.length?`Os ${finTodos.length} já ${finTodos.length===1?'pago está guardado':'pagos estão guardados'} em <button class="alterar" style="margin:0" data-view="financeiro">📁 Financeiro › Arquivo</button>.`:''} 🎉</li>`;
+  try{filtrarHospedes()}catch(e){}
 }
+/* ---- busca de hospedes no Hotel: filtra os cards na tela, sem redesenhar tudo ---- */
+function hq(h){const t=[h.nome,h.tutor,racaDe(h.raca).nome,(h.p&&h.p.apelido)||'',String(h.telefone||'').replace(/\D/g,'')].join(' ');return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/"/g,'')}
+function filtrarHospedes(){
+  const inp=document.getElementById('h-busca');if(!inp)return;
+  const q=inp.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const partes=q.split(/\s+/).filter(Boolean),dig=q.replace(/\D/g,'');
+  const bate=el=>{const t=el.dataset.q||'';return partes.every(p=>t.includes(p))||(dig.length>=4&&t.includes(dig))};
+  let achou=0,total=0;
+  [['#h-hospedados','article'],['#h-reservas','article'],['#h-finalizados','li[data-q]']].forEach(([box,sel])=>{
+    const cont=document.querySelector(box);if(!cont)return;let vis=0;
+    cont.querySelectorAll(sel).forEach(el=>{total++;const ok=!q||bate(el);el.hidden=!ok;if(ok){vis++;achou++}});
+    let vazio=cont.querySelector('.h-busca-vazio');
+    if(q&&!vis&&cont.querySelector(sel)){if(!vazio){vazio=document.createElement(cont.tagName==='UL'?'li':'div');vazio.className='nada h-busca-vazio';vazio.style.gridColumn='1/-1';cont.appendChild(vazio)}vazio.textContent='Ninguém com esse nome aqui.';vazio.hidden=false}
+    else if(vazio)vazio.hidden=true;
+    const sec=cont.closest('.hsec');if(sec)sec.classList.toggle('h-sem-res',!!q&&!vis);
+  });
+  const res=document.getElementById('h-busca-res');
+  if(res){res.hidden=!q;res.textContent=q?(achou?`${achou} ${achou===1?'encontrado':'encontrados'}`:'Nenhum hóspede encontrado'):''}
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='h-busca')filtrarHospedes()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target&&e.target.id==='h-busca'){e.target.value='';filtrarHospedes()}});
 function abrirHMenu(id,btn){
   fecharMenu();const r=reservas.find(x=>x.id===id);
   const m=document.createElement('div');m.className='menu';m.id='menu';
@@ -11659,12 +11695,15 @@ const TIPOS_PET={creche:['🏫','Creche'],hotel:['🏡','Hotel'],visitante:['�
 function tiposDe(p){if(!p.tipos||!p.tipos.length)p.tipos=['creche'];return p.tipos}
 function ehFimDeAno(p){
   if(tiposDe(p).includes('fim-de-ano'))return true;
-  const datas=[...(p.presencas||[]),...reservas.filter(r=>r.petId===p.id&&r.status!=='cancelado').flatMap(r=>diasHospedado(r))];
+  const datas=[...(p.presencas||[]),...reservasDoPet(p.id).filter(r=>r.status!=='cancelado').flatMap(r=>diasHospedado(r))];
   if(datas.length<3)return false;
   const fim=datas.filter(d=>['11','12','01'].includes(d.slice(5,7))).length;
   return fim/datas.length>=0.7;
 }
-function ultimaVez(p){const datas=[...(p.presencas||[]),...reservas.filter(r=>r.petId===p.id&&r.status!=='cancelado'&&r.status!=='reservado').flatMap(r=>diasHospedado(r))].sort();return datas.pop()||null}
+/* reservas agrupadas por pet, montadas uma vez por desenho da tela (antes cada cartao varria todas as reservas) */
+let _resPorPet=null;
+function reservasDoPet(id){if(!_resPorPet){_resPorPet=new Map();reservas.forEach(r=>{const l=_resPorPet.get(r.petId);l?l.push(r):_resPorPet.set(r.petId,[r])});setTimeout(()=>{_resPorPet=null},0)}return _resPorPet.get(id)||[]}
+function ultimaVez(p){let m=null;(p.presencas||[]).forEach(d=>{if(!m||d>m)m=d});reservasDoPet(p.id).forEach(r=>{if(r.status==='cancelado'||r.status==='reservado')return;diasHospedado(r).forEach(d=>{if(!m||d>m)m=d})});return m}
 let petsFiltro='todos',petsBusca='';
 function importarVisitantes(){
   let n=0;
