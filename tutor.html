@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F2F2F7">
+<meta name="robots" content="noindex">
+<title>Pet Farm · aviso do tutor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--tint:#1B7F51;--fundo:#F2F2F7;--cartao:#fff;--rot2:rgba(60,60,67,.6);--pre:rgba(118,118,128,.12);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--fundo:#000;--cartao:#1C1C1E;--rot2:rgba(235,235,245,.6);--pre:rgba(118,118,128,.24)}body{color:#fff}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--fundo);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
+  display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 28px)}
+main{width:min(460px,100%)}
+.mascote{width:140px;height:140px;margin:0 auto 8px;display:block;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.15));animation:boia 3.2s ease-in-out infinite}
+@keyframes boia{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+h1{font-size:28px;line-height:1.12;letter-spacing:-.025em;text-align:center;margin:0 0 6px}
+p.sub{text-align:center;color:var(--rot2);margin:0 0 22px;font-size:16px}
+.seg{display:flex;background:var(--pre);border-radius:10px;padding:2px;margin-bottom:16px}
+.seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:8px;font:600 14px inherit;font-family:inherit;color:inherit;cursor:pointer}
+.seg button.on{background:var(--cartao);box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.card{background:var(--cartao);border-radius:22px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 12px;letter-spacing:-.015em}
+.horas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.horas button,.motivos button{border:0;background:var(--pre);border-radius:12px;padding:12px 4px;font:600 15px inherit;font-family:inherit;color:inherit;cursor:pointer;font-variant-numeric:tabular-nums;transition:transform .25s cubic-bezier(.32,1.25,.5,1)}
+.horas button:active,.motivos button:active,.grande:active{transform:scale(.95)}
+.horas button.on{background:var(--tint);color:#fff}
+.motivos{display:flex;flex-wrap:wrap;gap:8px}
+.motivos button{padding:10px 14px}
+.motivos button.on{background:#FF3B30;color:#fff}
+.grande{width:100%;border:0;border-radius:16px;padding:16px;font:700 17px inherit;font-family:inherit;cursor:pointer;color:#fff;background:var(--tint);margin-top:4px;transition:transform .25s cubic-bezier(.32,1.25,.5,1)}
+.grande.nao{background:#FF3B30}
+.grande:disabled{opacity:.5}
+.ok{text-align:center;padding:30px 10px}
+.ok .check{width:84px;height:84px;border-radius:50%;background:#34C759;color:#fff;display:grid;place-items:center;font-size:44px;margin:0 auto 16px;animation:pop .5s cubic-bezier(.32,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.ok h2{font-size:24px;margin:0 0 6px;letter-spacing:-.02em}
+.ok p{color:var(--rot2);margin:0 0 20px}
+.link{border:0;background:none;color:var(--tint);font:600 15px inherit;font-family:inherit;cursor:pointer}
+.erro{color:#FF3B30;text-align:center;font-weight:600;margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+  <img class="mascote" src="img/inicio.webp" alt="" width="140" height="140">
+  <h1 id="titulo">Oi! 🐾</h1>
+  <p class="sub" id="sub">Avise a Pet Farm sobre a creche.</p>
+  <div class="seg" role="tablist" aria-label="Dia"><button class="on" data-dia="0" role="tab">Hoje</button><button data-dia="1" role="tab">Amanhã</button></div>
+  <section class="card"><h2>Vai pra creche? A que horas chega?</h2>
+    <div class="horas" id="horas"></div>
+    <button class="grande" id="vem" disabled>Escolha um horário</button>
+  </section>
+  <section class="card"><h2>Não vai?</h2>
+    <div class="motivos" id="motivos"><button>Viagem</button><button>Doente</button><button>Ficou em casa</button><button>Outro motivo</button></div>
+    <button class="grande nao" id="nao">Não vai</button>
+  </section>
+  <p class="erro" id="erro" hidden></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  const URL_N='https://ryohfxrfipenwkcbwdca.supabase.co',KEY='sb_publishable_v8ICE51EVaQqmy07R4NfpQ_ihNoHB-3';
+  const q=new URLSearchParams(location.search);
+  const un=(q.get('u')||'').replace(/[^a-z0-9_-]/gi,''),pid=q.get('p')||'',nome=(q.get('n')||'seu aumigo').slice(0,40),tok=(q.get('t')||'').replace(/[^a-z0-9]/gi,'');
+  const $=s=>document.querySelector(s);
+  $('#titulo').textContent=`Oi! O ${nome} vai pra creche?`;
+  $('#sub').textContent='É rapidinho: a equipe recebe na hora.';
+  let dia=0,hora='',motivo='';
+  const HORAS=['07:00','07:30','08:00','08:30','09:00','09:30','10:00','Depois'];
+  $('#horas').innerHTML=HORAS.map(h=>`<button type="button">${h}</button>`).join('');
+  $('#horas').onclick=e=>{const b=e.target.closest('button');if(!b)return;hora=b.textContent;[...$('#horas').children].forEach(x=>x.classList.toggle('on',x===b));$('#vem').disabled=false;$('#vem').textContent=hora==='Depois'?'Vai sim, mais tarde':`Vai sim, chega às ${hora}`};
+  $('#motivos').onclick=e=>{const b=e.target.closest('button');if(!b)return;motivo=motivo===b.textContent?'':b.textContent;[...$('#motivos').children].forEach(x=>x.classList.toggle('on',x.textContent===motivo))};
+  document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;dia=+b.dataset.dia;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b))};
+  const iso=d=>{const x=new Date();x.setDate(x.getDate()+d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  function erro(t){const e=$('#erro');e.textContent=t;e.hidden=false}
+  if(!un||!pid||!tok){erro('Esse link está incompleto. Peça um novo pra Pet Farm.');$('#vem').disabled=true;$('#nao').disabled=true;return}
+  async function manda(st){
+    $('#erro').hidden=true;const bt=st==='vem'?$('#vem'):$('#nao');const txt=bt.textContent;bt.disabled=true;bt.textContent='Enviando…';
+    try{
+      const cli=window.supabase.createClient(URL_N,KEY);const chave=un+':petfarm.avisos';
+      const r=await cli.from('estado').select('dados').eq('chave',chave).maybeSingle();
+      let d=r&&r.data&&r.data.dados;if(typeof d==='string')try{d=JSON.parse(d)}catch(e){d=null}
+      d=d&&typeof d==='object'?d:{};
+      const lim=iso(-3);Object.keys(d).forEach(k=>{if(k<lim)delete d[k]});
+      const k=iso(dia);d[k]=d[k]||{};
+      d[k][pid]={st,hora:st==='vem'&&hora!=='Depois'?hora:'',obs:st==='nao'?motivo:'',t:tok,em:new Date().toISOString()};
+      const w=await cli.from('estado').upsert({chave,dados:d,atualizado_em:new Date().toISOString(),atualizado_por:'tutor·'+pid});
+      if(w.error)throw w.error;
+      $('#app').innerHTML=`<div class="ok"><div class="check">✓</div><h2>Obrigado!</h2><p>${st==='vem'?`A equipe já sabe que o ${nome} vai ${dia?'amanhã':'hoje'}${hora&&hora!=='Depois'?' e chega às '+hora:''}.`:`A equipe já sabe que o ${nome} não vai ${dia?'amanhã':'hoje'}.`}</p><button class="link" onclick="location.reload()">Mudar o aviso</button></div>`;
+      try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+    }catch(e){bt.disabled=false;bt.textContent=txt;erro('Não consegui enviar agora. Confira a internet e tente de novo.')}
+  }
+  $('#vem').onclick=()=>hora&&manda('vem');
+  $('#nao').onclick=()=>manda('nao');
+})();
+</script>
+</body>
+</html>
