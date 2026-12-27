@@ -11121,8 +11121,54 @@ function renderSoCreche(f){
       ${entrou.length?`<tr class="tot"><td colspan="3">Total que entrou de creche</td><td class="r">${brl(soma(entrou))}</td></tr>`:''}
     </table></div>`;
 }
-/* ---- Cobrança: a vencer, vencidos e pagos, separado do Financeiro ---- */
+/* ---- Cobrança: a vencer, vencidos e pagos, separado do Financeiro ----
+   Creche e hotel 100% separados: a chave no topo escolhe qual dos dois.
+   Fatura com hotel junto aparece nos dois, cada um com a sua parte. */
 let cobMes=null;
+let FIN_SEG=(()=>{try{return localStorage.getItem('pf-fin-seg')==='hotel'?'hotel':'creche'}catch(e){return 'creche'}})();
+function definirSegFin(s){FIN_SEG=s==='hotel'?'hotel':'creche';try{localStorage.setItem('pf-fin-seg',FIN_SEG)}catch(e){}
+  document.querySelectorAll('[data-finseg]').forEach(b=>{const on=b.dataset.finseg===FIN_SEG;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  try{renderCobranca()}catch(e){}try{renderFinanceiro()}catch(e){}}
+function chaveSegFin(){return `<div class="seg-fin" role="tablist" aria-label="Creche ou hotel"><button type="button" role="tab" data-finseg="creche" class="${FIN_SEG==='creche'?'on':''}" aria-selected="${FIN_SEG==='creche'}">🐶 Creche</button><button type="button" role="tab" data-finseg="hotel" class="${FIN_SEG==='hotel'?'on':''}" aria-selected="${FIN_SEG==='hotel'}">🏡 Hotel</button></div>`}
+function poeChaveSegFin(viewId){
+  const v=document.getElementById(viewId);if(!v)return;
+  let c=v.querySelector('.seg-fin-cx');
+  if(!c){c=document.createElement('div');c.className='seg-fin-cx';const h=v.querySelector('.sec-head');if(h)h.after(c);else v.prepend(c)}
+  c.innerHTML=chaveSegFin();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-finseg]');if(b)definirSegFin(b.dataset.finseg)});
+const r2f=v=>Math.round((+v||0)*100)/100;
+/* parte de hotel de uma fatura de mensalidade (hotel somado na mensalidade) */
+const hotelDaFatura=x=>r2f(x.soH);
+/* itens de cobranca do segmento escolhido, todos no mesmo formato */
+function itensCobranca(f,ym){
+  const venceu=x=>mesCobravel(ym)&&jaVenceu(x.p,ym);
+  const ehHoje=x=>mesCobravel(ym)&&venceHojeMesmo(x.p,ym);
+  const out=[];
+  if(FIN_SEG==='creche'){
+    f.creche.forEach(x=>{
+      if(!(x.soC>0))return;if(!(x.pago||x.p.ativo!==false))return;
+      const st=x.pago?'pago':venceu(x)?'atrasado':ehHoje(x)?'hoje':'aberto';
+      out.push({k:'p'+x.p.id,p:x.p,x,valor:x.soC,st,dia:x.p.pagamentoDia,venc:diaVencimento(x.p,ym),
+        nota:x.m.hosp.length?`fatura junto com hotel · total ${brl(x.m.total)}`:''});
+    });
+  }else{
+    f.creche.forEach(x=>{
+      const v=hotelDaFatura(x);if(!(v>0))return;
+      const st=x.pago?'pago':venceu(x)?'atrasado':ehHoje(x)?'hoje':'aberto';
+      out.push({k:'h'+x.p.id,p:x.p,x,valor:v,st,dia:x.p.pagamentoDia,venc:diaVencimento(x.p,ym),
+        nota:`hotel somado na mensalidade${x.sinais?' · sinal de '+brl(x.sinais)+' já pago':''}`});
+    });
+    f.hotelSolto.forEach(h=>{
+      const r=h.r,c=h.c,hh=hospede(r);
+      const st=r.pago?'pago':r.status==='finalizado'?(r.checkout<HOJE?'atrasado':'hoje'):(r.checkout===HOJE?'hoje':r.checkout<HOJE?'atrasado':'aberto');
+      out.push({k:'r'+r.id,r,c,hh,p:r.petId?pets.find(p=>p.id===r.petId):null,valor:r.pago?c.total:(c.restante!=null?c.restante:c.total),total:c.total,st,
+        dia:+(r.checkout||'').slice(8,10)||0,venc:r.checkout,
+        nota:`${fmtData(r.checkin)} → ${fmtData(r.checkout)}${r.status==='hospedado'?' · hospedado':''}${!r.pago&&r.sinalPago?' · sinal de '+brl(c.sinal)+' já pago':''}`});
+    });
+  }
+  return out;
+}
 function renderCobranca(){
   const ym=cobMes||mesACobrar();      // abre no mes corrente: e ele que se cobra adiantado
   const sel=$('#cb-mes');
@@ -11132,77 +11178,94 @@ function renderCobranca(){
     sel.dataset.pronto='1';
   }
   if(sel)sel.value=ym;
+  poeChaveSegFin('view-cobranca');
   const f=financeiroResumo(ym);
-  const venceu=x=>mesCobravel(ym)&&jaVenceu(x.p,ym);
-  const ehHoje=x=>mesCobravel(ym)&&venceHojeMesmo(x.p,ym);
-  const comValor=f.creche.filter(x=>x.m.total>0&&(x.pago||f.cobravel(x)));
-  const pagos=comValor.filter(x=>x.pago);
-  const vencidos=comValor.filter(x=>!x.pago&&venceu(x));
-  const venceHoje=comValor.filter(x=>!x.pago&&ehHoje(x));
-  const aVencer=comValor.filter(x=>!x.pago&&!venceu(x)&&!ehHoje(x));
-  const soma=l=>l.reduce((a,x)=>a+x.m.total,0);
+  const it=itensCobranca(f,ym);
+  const pagos=it.filter(i=>i.st==='pago'),vencidos=it.filter(i=>i.st==='atrasado'),venceHoje=it.filter(i=>i.st==='hoje'),aVencer=it.filter(i=>i.st==='aberto');
+  const soma=l=>l.reduce((a,i)=>a+i.valor,0);
+  const hotel=FIN_SEG==='hotel';
   $('#cb-kpis').innerHTML=`
-    <div class="stat pr"><b>${brl(soma(venceHoje))}</b><span>Vence hoje</span></div>
+    <div class="stat pr"><b>${brl(soma(venceHoje))}</b><span>${hotel?'Sai hoje':'Vence hoje'}</span></div>
     <div class="stat ag"><b>${brl(soma(aVencer))}</b><span>A vencer</span></div>
     <div class="stat fa"><b>${brl(soma(vencidos))}</b><span>Vencidos</span></div>
     <div class="stat pr"><b>${brl(soma(pagos))}</b><span>Recebido</span></div>`;
   /* nos vencidos entra o 🔔: a segunda cobrança, lembrando do atraso */
-  const linha=(x,tipo)=>{
-    const d=diasDesde(diaVencimento(x.p,ym));
-    return `<li class="cob ${tipo}">
+  const linha=i=>{
+    if(i.r){
+      const d=i.st==='atrasado'?diasDesde(i.r.checkout):0;
+      return `<li class="cob ${i.st}">
+        <span class="mini">${i.c.h.avatar}</span>
+        <div class="cob-i"><b>${i.hh.nome}${i.r.petId?'':' (visitante)'}</b><span>${i.hh.tutor||''}${i.hh.telefone?' · '+telFmt(i.hh.telefone):''} · ${i.nota}${i.st==='atrasado'?` · <b style="color:var(--vermelho-txt)">${d===1?'1 dia de atraso':d+' dias de atraso'}</b>`:''}</span></div>
+        <b class="cob-v">${brl(i.valor)}</b>
+        <button class="btn-mini" data-fatura="${i.r.id}">${i.st==='pago'?'ver':'cobrar'}</button>
+      </li>`;
+    }
+    const x=i.x,d=diasDesde(i.venc);
+    return `<li class="cob ${i.st}">
       <span class="mini">${avatar(x.p)}</span>
-      <div class="cob-i"><b>${nomeCompleto(x.p)}</b><span>${x.p.tutor}${temDois(x.p)?' e '+(x.p.dono2.nome||'2º dono'):''}${x.p.telefone?' · '+telFmt(x.p.telefone):''} · vence dia ${x.p.pagamentoDia}${tipo==='atrasado'?` · <b style="color:var(--vermelho-txt)">${d===1?'1 dia de atraso':d+' dias de atraso'}</b>`:''}${lembreteEnviado(x.p,ym)?` · 🔔 lembrado ${fmtData(lembreteEnviado(x.p,ym))}`:''}</span></div>
-      <b class="cob-v">${brl(x.m.total)}</b>
-      ${tipo==='atrasado'&&!x.pago&&x.p.telefone?`<button class="btn-mini" data-lembrar="${x.p.id}" data-ym="${ym}" title="Segunda cobrança: lembrete de atraso">🔔 lembrar</button>`:''}
+      <div class="cob-i"><b>${nomeCompleto(x.p)}</b><span>${x.p.tutor}${temDois(x.p)?' e '+(x.p.dono2.nome||'2º dono'):''}${x.p.telefone?' · '+telFmt(x.p.telefone):''} · vence dia ${x.p.pagamentoDia}${i.nota?' · '+i.nota:''}${i.st==='atrasado'?` · <b style="color:var(--vermelho-txt)">${d===1?'1 dia de atraso':d+' dias de atraso'}</b>`:''}${lembreteEnviado(x.p,ym)?` · 🔔 lembrado ${fmtData(lembreteEnviado(x.p,ym))}`:''}</span></div>
+      <b class="cob-v">${brl(i.valor)}</b>
+      ${i.st==='atrasado'&&!x.pago&&x.p.telefone?`<button class="btn-mini" data-lembrar="${x.p.id}" data-ym="${ym}" title="Segunda cobrança: lembrete de atraso">🔔 lembrar</button>`:''}
       <button class="btn-mini" data-cobrar="${x.p.id}" data-ym="${ym}">${x.pago?'ver':'cobrar'}</button>
     </li>`};
-  const põe=(id,lista,tipo,vazio)=>{
-    $(id).innerHTML=lista.length?lista.sort((a,b)=>a.p.pagamentoDia-b.p.pagamentoDia).map(x=>linha(x,tipo)).join('')
+  const põe=(id,lista,vazio)=>{
+    $(id).innerHTML=lista.length?lista.sort((a,b)=>a.dia-b.dia).map(linha).join('')
       :`<li class="cob-vazio">${vazio}</li>`;
   };
-  põe('#cb-hoje',venceHoje,'hoje','Ninguém vence hoje. 🐾');
-  põe('#cb-avencer',aVencer,'aberto','Ninguém com pagamento em aberto por aqui. 🐾');
-  põe('#cb-vencidos',vencidos,'atrasado','Nenhum vencido. Tudo em dia! 💛');
-  põe('#cb-pagos',pagos,'pago','Ainda ninguém pagou este mês.');
+  põe('#cb-hoje',venceHoje,hotel?'Nenhum check-out pra cobrar hoje. 🐾':'Ninguém vence hoje. 🐾');
+  põe('#cb-avencer',aVencer,hotel?'Nenhuma estadia em aberto por aqui. 🐾':'Ninguém com pagamento em aberto por aqui. 🐾');
+  põe('#cb-vencidos',vencidos,'Nenhum vencido. Tudo em dia! 💛');
+  põe('#cb-pagos',pagos,hotel?'Nenhuma estadia paga neste mês ainda.':'Ainda ninguém pagou este mês.');
   $('#cb-n0').textContent=venceHoje.length;$('#cb-n1').textContent=aVencer.length;$('#cb-n2').textContent=vencidos.length;$('#cb-n3').textContent=pagos.length;
-  $('#cb-inad').innerHTML=`<tr><th>Cliente</th><th class="r">Valor</th><th>Vence</th><th>Contato</th></tr>`+
-    (f.atrasoL.length?f.atrasoL.sort((a,b)=>b.m.total-a.m.total).map(x=>
-      `<tr><td><b>${nomeCompleto(x.p)}</b><small style="display:block;color:var(--texto-2)">${x.p.tutor}</small></td><td class="r">${brl(x.m.total)}</td><td>dia ${x.p.pagamentoDia}</td><td>${x.p.telefone?telFmt(x.p.telefone):'—'}</td></tr>`).join('')
+  const nomeIt=i=>i.r?i.hh.nome+(i.r.petId?'':' (visitante)'):nomeCompleto(i.p);
+  const tutorIt=i=>i.r?(i.hh.tutor||''):i.p.tutor;
+  const telIt=i=>i.r?i.hh.telefone:i.p.telefone;
+  $('#cb-inad').innerHTML=`<tr><th>Cliente</th><th class="r">Valor</th><th>${hotel?'Saiu':'Vence'}</th><th>Contato</th></tr>`+
+    (vencidos.length?vencidos.slice().sort((a,b)=>b.valor-a.valor).map(i=>
+      `<tr><td><b>${nomeIt(i)}</b><small style="display:block;color:var(--texto-2)">${tutorIt(i)}</small></td><td class="r">${brl(i.valor)}</td><td>${i.r?fmtData(i.r.checkout):'dia '+i.p.pagamentoDia}</td><td>${telIt(i)?telFmt(telIt(i)):'—'}</td></tr>`).join('')
       :`<tr><td colspan="4" style="text-align:center;color:var(--texto-2);font-weight:700;padding:14px">Ninguém inadimplente. 🎉</td></tr>`);
 }
 let finMes=null;
 function renderFinanceiro(){
-  finMes=finMes||MES;const f=financeiroResumo(finMes);const hojeDia=new Date().getDate();
+  finMes=finMes||MES;const f=financeiroResumo(finMes);
   const meses=[];for(let i=0;i<6;i++)meses.push(ymAdd(MES,-i));
   $('#fi-mes').innerHTML=meses.map(m=>`<option value="${m}" ${m===finMes?'selected':''}>${ymNome(m)}</option>`).join('');
-  const inad=f.atrasoL.length;const clientes=f.creche.filter(x=>x.m.total>0).length;
+  poeChaveSegFin('view-financeiro');
+  const hotel=FIN_SEG==='hotel';
+  const it=itensCobranca(f,finMes);
+  const soma=l=>r2f(l.reduce((a,i)=>a+i.valor,0));
+  const pagosIt=it.filter(i=>i.st==='pago'),abertosIt=it.filter(i=>i.st!=='pago'),atrasoIt=it.filter(i=>i.st==='atrasado');
+  const clientes=it.length;
+  /* recebido do hotel inclui o sinal ja pago das estadias ainda em aberto */
+  const sinaisAbertos=hotel?r2f(f.hotelSolto.filter(x=>!x.r.pago&&x.r.sinalPago).reduce((a,x)=>a+x.c.sinal,0)+f.creche.filter(x=>!x.pago).reduce((a,x)=>a+x.sinais,0)+f.creche.filter(x=>x.pago).reduce((a,x)=>a+x.sinais,0)):0;
+  const previsao=hotel?f.hotel:f.crecheTot;
   $('#fi-kpis').innerHTML=[
-    ['A receber',brl(f.aReceber+f.hotelAberto),'ag'],['Recebido',brl(f.recebido+f.hotelRecebido),'pr'],['Em atraso',brl(f.atraso),'fa'],
-    ['Previsão do mês',brl(f.total),''],['Hotel',brl(f.hotel),''],
-    ['Inadimplência',clientes?`${Math.round(inad/clientes*100)}% · ${inad} ${inad===1?'cliente':'clientes'}`:'—','fa'],
+    ['A receber',brl(soma(abertosIt)),'ag'],['Recebido',brl(soma(pagosIt)+sinaisAbertos),'pr'],['Em atraso',brl(soma(atrasoIt)),'fa'],
+    [hotel?'Previsão do hotel':'Previsão da creche',brl(previsao),''],
+    hotel?['Estadias no mês',String(f.hotelL.length+f.creche.filter(x=>x.m.hosp.length).length),'']:['Clientes de creche',String(clientes),''],
+    ['Inadimplência',clientes?`${Math.round(atrasoIt.length/clientes*100)}% · ${atrasoIt.length} ${atrasoIt.length===1?(hotel?'estadia':'cliente'):(hotel?'estadias':'clientes')}`:'—','fa'],
   /* nada de van aqui: o caixa da creche não fala do transporte, nem com um
      rótulo, nem com atalho pro fintransp. Quem cuida da van é o motorista. */
   ].map(([k,v,c])=>`<div class="stat ${c}"><b style="font-size:22px">${v}</b><span>${k}</span></div>`).join('');
-  const porCliente=f.creche.map(x=>({nome:nomeCompleto(x.p),tutor:x.p.tutor+(temDois(x.p)?' e '+(x.p.dono2.nome||'2º dono'):''),
-    creche:x.soC,hotel:Math.round((x.soH+x.sinais)*100)/100,sinal:x.sinais,junto:x.m.hosp.length>0,pago:x.pago,venc:x.p.pagamentoDia,id:x.p.id}));
-  /* hotel pago a parte: linha propria, com o pago dele. Antes ia somado
-     na linha da creche e herdava o "pago" da mensalidade. */
-  f.hotelSolto.forEach(h=>{const hh=hospede(h.r);porCliente.push({nome:hh.nome+(h.r.petId?' · hotel':' (visitante)'),
-    tutor:(hh.tutor||'')+' · '+fmtData(h.r.checkin)+' → '+fmtData(h.r.checkout)+(h.r.status==='hospedado'?' · hospedado':''),
-    creche:0,hotel:h.c.total,pago:!!h.r.pago,venc:null,rid:h.r.id})});
-  porCliente.sort((a,b)=>(b.creche+b.hotel)-(a.creche+a.hotel));
-  /* quem já pagou sai da tabela principal e vai pro arquivo: a lista de cima
-     é pra saber de quem ainda falta receber, não pra reler quem já acertou. */
-  const pagos=porCliente.filter(c=>c.pago), devendo=porCliente.filter(c=>!c.pago);
-  const linhaCli=c=>`<tr><td><b>${c.nome}</b><br><small style="color:var(--texto-2)">${c.tutor}</small></td><td class="r">${c.creche?brl(c.creche):'—'}</td><td class="r">${c.hotel?brl(c.hotel)+(c.junto?'<br><small style="color:var(--verde-txt)">na fatura</small>':'')+(c.sinal?`<br><small style="color:var(--texto-2)">inclui sinal de ${brl(c.sinal)} já pago</small>`:''):'—'}</td><td class="r"><b>${brl(c.creche+c.hotel)}</b></td><td>${c.pago?'<span class="st-pag pago">✓ pago</span>':(c.venc&&finMes===MES&&hojeDia>c.venc)||finMes<MES?'<span class="st-pag aberto" style="background:var(--vermelho-bg);color:var(--vermelho-txt)">vencido</span>':'<span class="st-pag aberto" style="background:var(--amarelo-claro)">em aberto</span>'}</td></tr>`;
-  const cabCli=`<tr><th>Cliente</th><th class="r">Creche</th><th class="r">Hotel</th><th class="r">Total</th><th>Status</th></tr>`;
-  $('#fi-clientes').innerHTML=cabCli+(devendo.length?devendo.map(linhaCli).join(''):`<tr><td colspan="5" style="text-align:center;color:var(--verde-txt);font-weight:700;padding:16px">🎉 Todo mundo em dia neste mês. Os recebidos estão no arquivo, ali embaixo.</td></tr>`)+`<tr class="tot"><td>Total</td><td class="r">${brl(f.crecheTot)}</td><td class="r">${brl(f.hotel)}</td><td class="r">${brl(f.total)}</td><td colspan="2"></td></tr>`;
-  /* a pasta: check-out pago e mensalidade paga do mês escolhido */
-  const arqHotel=f.hotelL.filter(x=>x.r.status==='finalizado'&&x.r.pago).sort((a,b)=>b.r.checkout.localeCompare(a.r.checkout));
+  const nomeIt=i=>i.r?i.hh.nome+(i.r.petId?'':' (visitante)'):nomeCompleto(i.p);
+  const subIt=i=>i.r?(i.hh.tutor||'')+' · '+i.nota:i.p.tutor+(temDois(i.p)?' e '+(i.p.dono2.nome||'2º dono'):'')+(i.nota?' · '+i.nota:'');
+  const stIt=i=>i.st==='pago'?'<span class="st-pag pago">✓ pago</span>':i.st==='atrasado'?'<span class="st-pag aberto" style="background:var(--vermelho-bg);color:var(--vermelho-txt)">vencido</span>':'<span class="st-pag aberto" style="background:var(--amarelo-claro)">em aberto</span>';
+  const linhaCli=i=>`<tr><td><b>${nomeIt(i)}</b><br><small style="color:var(--texto-2)">${subIt(i)}</small></td><td class="r"><b>${brl(i.r?i.total:i.valor)}</b></td><td>${stIt(i)}</td></tr>`;
+  const cabCli=`<tr><th>${hotel?'Hóspede':'Cliente'}</th><th class="r">${hotel?'Hotel':'Creche'}</th><th>Status</th></tr>`;
+  const ord=l=>l.slice().sort((a,b)=>(b.r?b.total:b.valor)-(a.r?a.total:a.valor));
+  $('#fi-clientes').innerHTML=cabCli+(abertosIt.length?ord(abertosIt).map(linhaCli).join(''):`<tr><td colspan="3" style="text-align:center;color:var(--verde-txt);font-weight:700;padding:16px">🎉 Tudo recebido neste mês. Os pagos estão no arquivo, ali embaixo.</td></tr>`)+`<tr class="tot"><td>Total ${hotel?'do hotel':'da creche'}</td><td class="r">${brl(previsao)}</td><td></td></tr>`;
+  const h3=document.querySelector('#fi-clientes')&&document.querySelector('#fi-clientes').closest('section').querySelector('h3');
+  if(h3)h3.lastChild.textContent=hotel?' Receita por hóspede':' Receita por cliente';
+  /* a pasta do mes: so o que e do segmento */
+  const arqHotel=hotel?f.hotelL.filter(x=>x.r.status==='finalizado'&&x.r.pago).sort((a,b)=>b.r.checkout.localeCompare(a.r.checkout)):[];
+  const pagosArq=hotel?pagosIt.filter(i=>!i.r):pagosIt;
+  const arq=document.getElementById('fi-arquivo');
+  if(arq){const hs=arq.querySelectorAll('h4');if(hs[0]){hs[0].hidden=!hotel;$('#fi-arq-hotel').hidden=!hotel}
+    if(hs[1]){hs[1].firstChild.textContent=hotel?'✓ Hotel pago junto com a mensalidade ':'✓ Mensalidades de creche recebidas '}}
   $('#fi-arq-n1').textContent=arqHotel.length;
-  $('#fi-arq-n2').textContent=pagos.length;
-  $('#fi-arq-sub').textContent=(arqHotel.length+pagos.length)
-    ?`${arqHotel.length} ${arqHotel.length===1?'check-out':'check-outs'} · ${pagos.length} ${pagos.length===1?'mensalidade':'mensalidades'} · ${ymNome(finMes)}`
+  $('#fi-arq-n2').textContent=pagosArq.length;
+  $('#fi-arq-sub').textContent=(arqHotel.length+pagosArq.length)
+    ?(hotel?`${arqHotel.length} ${arqHotel.length===1?'check-out':'check-outs'} pagos · ${pagosArq.length} na mensalidade · ${ymNome(finMes)}`:`${pagosArq.length} ${pagosArq.length===1?'mensalidade':'mensalidades'} de creche · ${ymNome(finMes)}`)
     :`nada guardado em ${ymNome(finMes)} ainda`;
   $('#fi-arq-hotel').innerHTML=arqHotel.length?arqHotel.map(({r,c})=>`<li>
       <span class="mini" data-hperfil="${r.id}" style="cursor:pointer">${c.h.avatar}</span>
@@ -11211,10 +11274,15 @@ function renderFinanceiro(){
       <span class="valor">${brl(c.total)}</span>
       <span class="bt"><span class="st-pag">✓ pago</span><button class="btn-mini" data-fatura="${r.id}">📄 Fatura</button></span>
     </li>`).join(''):'<li class="vazio-arq" style="display:block">Nenhum check-out pago neste mês.</li>';
-  $('#fi-arq-pagos').innerHTML=pagos.length?(cabCli+pagos.map(linhaCli).join('')):`<tr><td class="vazio-arq">Nenhuma mensalidade recebida neste mês.</td></tr>`;
-  renderSoCreche(f);
-  const tot=Object.values(f.porServico).reduce((a,b)=>a+b,0)||1;
-  $('#fi-servicos').innerHTML=Object.entries(f.porServico).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="serv"><div class="serv-h"><span>${k}</span><b>${brl(v)} <small>${Math.round(v/tot*100)}%</small></b></div><div class="barra"><i style="width:${v/tot*100}%"></i></div></div>`).join('')||'<div class="nada">Sem receita neste mês.</div>';
+  $('#fi-arq-pagos').innerHTML=pagosArq.length?(cabCli+ord(pagosArq).map(linhaCli).join('')):`<tr><td class="vazio-arq">${hotel?'Nenhum hotel pago na mensalidade neste mês.':'Nenhuma mensalidade de creche recebida neste mês.'}</td></tr>`;
+  const soc=document.getElementById('fi-creche');if(soc)soc.hidden=hotel;
+  if(!hotel)renderSoCreche(f);
+  /* receita por servico: so os servicos do segmento */
+  let ps;
+  if(hotel){const naFat=r2f(f.creche.reduce((a,x)=>a+x.soH+x.sinais,0));ps={'Hotel pago à parte':r2f(f.hotel-naFat),'Hotel somado na mensalidade':naFat}}
+  else{ps={};Object.entries(f.porServico).forEach(([k,v])=>{if(k!=='Hotel · diárias')ps[k]=v})}
+  const tot=Object.values(ps).reduce((a,b)=>a+b,0)||1;
+  $('#fi-servicos').innerHTML=Object.entries(ps).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="serv"><div class="serv-h"><span>${k}</span><b>${brl(v)} <small>${Math.round(v/tot*100)}%</small></b></div><div class="barra"><i style="width:${v/tot*100}%"></i></div></div>`).join('')||`<div class="nada" style="color:var(--texto-2);font-weight:700;padding:10px 0">Nada de ${hotel?'hotel':'creche'} neste mês ainda.</div>`;
 }
 
 </script>
@@ -14432,5 +14500,13 @@ html[data-tema="escuro"] body .c-chips .v6-chip.nao{color:#FF7A72!important}html
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){lerAvisos();checaSininho()}});
 })();
 </script>
+<style id="fin-seg">
+.seg-fin-cx{margin:12px 0 4px}
+.seg-fin{display:flex;background:var(--preench,rgba(118,118,128,.12));border-radius:12px;padding:3px;max-width:420px}
+.seg-fin button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 12px;font:700 15px var(--body,inherit);color:var(--rotulo,#000);cursor:pointer;transition:background-color .2s,box-shadow .2s,transform .3s var(--mola,ease)}
+.seg-fin button.on{background:var(--cartao,#fff);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.seg-fin button:active{transform:scale(.97)}
+[data-tema="escuro"] .seg-fin button.on{background:#636366;color:#fff}
+</style>
 </body>
 </html>
